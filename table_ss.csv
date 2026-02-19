@@ -1,0 +1,15 @@
+Description,Symbol,Value,Target
+Discount factor,beta,0.99,0.99
+RRA,gamma,2.0,2.0
+Capital share,alpha,0.33,0.33
+Max LTV,m_bar,0.75,0.75
+Risk sensitivity,psi,2.0,2.0
+Automation–risk loading,kappa,0.1,0.10
+SS Output,Y*,1.0,1.0 (norm.)
+SS Consumption,C*,0.764964028776979,0.765
+SS Housing price,P*,1.0,1.0 (norm.)
+SS credit tightness,m*,0.7205920793642424,0.721
+SS debt capacity,B*,0.7205920793642424,0.721
+Collateral shadow value,Omega*,0.027616179208571408,0.028
+C*/Y*,C*/Y*,0.764964028776979,target 0.60–0.65
+m* (effective LTV),m*,0.7205920793642424,target 0.70–0.75

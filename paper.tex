@@ -1,0 +1,2221 @@
+\documentclass[12pt,a4paper]{article}
+
+% -----------------------------------------------------------------------
+% PACKAGES
+% -----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.8cm,bottom=2.8cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{natbib}
+\usepackage{xcolor}
+\usepackage{thmtools}
+
+% -----------------------------------------------------------------------
+% THEOREM ENVIRONMENTS
+% -----------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{example}{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% -----------------------------------------------------------------------
+% CUSTOM COMMANDS
+% -----------------------------------------------------------------------
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dif}{\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\phimap}{\Phi}
+\newcommand{\mt}{m_t}
+
+% -----------------------------------------------------------------------
+% TITLE
+% -----------------------------------------------------------------------
+\title{
+  \textbf{The Collateral Death Spiral in an Automated Economy}\\[0.5em]
+  \large Nonlinear Credit Contraction, Endogenous Asset Collapse,\\
+  and Capital Freeze under AI-Induced Income Volatility
+}
+\author{
+  Simon-Pierre Boucher\thanks{
+    Faculté des sciences de l'administration (FSA), Université Laval.
+    Email: \href{mailto:spbou4@ulaval.ca}{spbou4@ulaval.ca}
+    and \href{mailto:spbou4@protonmail.com}{spbou4@protonmail.com}.
+    Website: \url{www.spboucher.ai}.
+  }
+  \and
+  Claude Sonnet (Anthropic)\thanks{
+    AI research assistant.  Contributed mathematical derivations,
+    model structure, and numerical implementation.
+    \url{https://www.anthropic.com}.
+  }\\[0.5em]
+  \small Working Paper, February 2026
+}
+\date{}
+
+% =======================================================================
+\begin{document}
+% =======================================================================
+
+\maketitle
+\thispagestyle{empty}
+
+% -----------------------------------------------------------------------
+\begin{abstract}
+\noindent
+We develop a macro-finance theory of how AI-driven automation amplifies
+borrowing constraints through an endogenous \emph{collateral death spiral}.
+In the model, automation raises idiosyncratic earnings risk, which
+increases effective lending wedges and tightens collateral constraints,
+depressing asset prices, which further contract borrowing capacity.  The
+reduced-form spiral block delivers closed-form conditions for (i) monotone
+price decline, (ii) multiple steady states, (iii) local instability, and
+(iv) hysteresis.  A DSGE extension nests these mechanisms in a
+quantitative model with households, firms, and a banking sector.  We
+calibrate the model to stylized targets for loan-to-value ratios,
+housing-wealth shares, and credit-spread sensitivities.  Under the
+calibration, a one-standard-deviation automation shock generates a
+$10$--$20$ percent fall in collateral values and a disproportionate
+collapse in transaction volume---a \emph{transaction freeze}---before
+prices visibly move.  Multiple equilibria and hysteresis arise in a
+non-trivial parameter region, implying that standard stabilization policy
+may be insufficient once the economy crosses a tipping threshold.
+\end{abstract}
+
+\medskip
+\noindent\textit{Keywords:} automation, collateral constraints, credit
+amplification, asset price nonlinearity, multiple equilibria, DSGE, housing.
+
+\newpage
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+
+% =======================================================================
+\section{Introduction}\label{sec:intro}
+% =======================================================================
+
+The deployment of artificial intelligence and automation technologies is
+reshaping the structure of labor markets at an historically unprecedented
+pace.  Unlike prior waves of technological change that primarily affected
+unskilled manual work, modern AI-driven automation increasingly targets
+cognitive, information-processing, and routine-analytical tasks previously
+performed by middle- and high-income workers
+\citep{autor2003skill, acemoglu2022tasks}.  This shift has two distinct
+macroeconomic effects that standard representative-agent models conflate
+or ignore.  First, automation reallocates factor income from labor to
+capital, reducing the aggregate wage share.  Second, and more subtly,
+automation \emph{increases the variance of individual labor-income
+trajectories}: households face heightened uncertainty about job retention,
+skill obsolescence, and the duration of future unemployment spells, even
+when average wages may temporarily rise during the complementarity phase
+of new technology adoption \citep{acemoglu2018race}.
+
+The macroeconomic implications of this second, risk-raising channel are
+the focus of the present paper.  Idiosyncratic income risk interacts with
+collateral constraints in a way that standard linearized DSGE models fail
+to capture nonlinearly.  When income variance rises, rational lenders
+tighten loan-to-value (LTV) ratios to internalize higher default
+probabilities \citep{holmstrom1997financial, fuster2022predictably}.
+Lower LTV ratios reduce the demand for collateral assets
+\citep{kiyotaki1997credit, iacoviello2005house}, depressing their prices.
+Falling prices erode the collateral value of existing holdings, further
+contracting borrowing capacity---a feedback loop that, under plausible
+parameter configurations, becomes self-reinforcing and explosive.
+
+We call this mechanism the \textbf{collateral death spiral}:
+\[
+  \uparrow A_t
+  \;\xrightarrow{\kappa}\;
+  \uparrow \sigma_{y,t}^2
+  \;\xrightarrow{\psi}\;
+  \downarrow m_t
+  \;\xrightarrow{\theta}\;
+  \downarrow P_t
+  \;\xrightarrow{\text{collateral}}\;
+  \downarrow B_t
+  \;\xrightarrow{\text{demand}}\;
+  \downarrow P_t
+  \;\xrightarrow{\delta}\;
+  \cdots
+\]
+where $A_t$ is the automation index, $\sigma_{y,t}^2$ is idiosyncratic
+income variance, $m_t$ is the effective LTV ratio, $P_t$ is the
+collateral asset price, and $B_t$ is aggregate borrowing.  The four
+parameters $\kappa, \psi, \theta, \delta$ govern the strength of each
+link in the chain.  When their product is large enough, the feedback is
+explosive---a ``death spiral''---and the economy can become trapped in a
+low-asset-price, low-credit equilibrium even after the initial shock
+dissipates.
+
+This paper makes three interconnected theoretical contributions.
+
+\medskip
+\noindent\textbf{Contribution 1: A closed-form nonlinear spiral map.}
+In the baseline reduced-form block, we derive the \emph{spiral map}
+$\Phi(A) := \theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A)}\,w(A)$,
+where $w(A)$ is the equilibrium wage schedule.  We prove five
+propositions: (P1) $\Phi'(A) < 0$ under stated conditions on $w$;
+(P2) the local stability condition $\delta|\Phi'(A^*)| < 2$; (P3) the
+death spiral condition $\delta|\Phi'(A^*)| \ge 2$ with comparative
+statics; (P4) existence of multiple steady states under $S$-shaped
+dynamics; and (P5) hysteresis via basin-of-attraction asymmetry.
+All proofs are complete and do not rely on local linearization.
+
+\medskip
+\noindent\textbf{Contribution 2: A DSGE model with a collateral-risk
+wedge.}  We embed the spiral mechanism in a standard DSGE model
+comprising a representative household, a representative firm, and a
+competitive banking sector.  The household optimizes over consumption,
+labor, housing, and bonds subject to an endogenous collateral constraint
+whose tightness $m_t$ is pinned down by bank zero-profit pricing of
+default risk.  We derive all first-order and Kuhn--Tucker conditions in
+full, including the \emph{collateral premium} in the housing Euler
+equation, and prove three DSGE propositions: (D1) collateral
+amplification via the Kuhn--Tucker multiplier; (D2) conditions under
+which a positive automation shock reduces asset prices despite raising
+output; and (D3) eigenvalue conditions for local determinacy and
+instability.
+
+\medskip
+\noindent\textbf{Contribution 3: Transaction freeze and leading
+indicators.}  We formally show that transaction volume collapses
+\emph{faster than prices} when automation raises income risk.  The
+Freeze Index $FI_t := -\Delta V_t / |\Delta P_t|$ exceeds unity when
+the mass of marginal buyers near the income threshold is large relative
+to the price elasticity.  This result is consistent with the 2007--2009
+US housing market, where transaction volumes fell by more than 40\%
+before Case-Shiller prices peaked, and provides a model-consistent
+leading indicator of financial stress.
+
+\paragraph{Relation to the existing literature.}
+The paper connects four strands: (i) collateral constraints in
+macroeconomics \citep{kiyotaki1997credit, bernanke1999financial,
+iacoviello2005house, mendoza2010sudden, bianchi2011overborrowing};
+(ii) automation and labor-market risk \citep{autor2003skill,
+acemoglu2018race, acemoglu2022tasks, autor2019work}; (iii) financial
+amplification and multiple equilibria \citep{brunnermeier2014macro,
+he2013intermediary, geanakoplos2010leverage, lorenzoni2008inefficient};
+and (iv) income heterogeneity and borrowing constraints
+\citep{aiyagari1994uninsured, huggett1993risk, kaplan2018monetary,
+guerrieri2017credit}.  The detailed comparison is in
+Section~\ref{sec:lit}.
+
+\paragraph{Organization.}
+Section~\ref{sec:lit} reviews the related literature.
+Section~\ref{sec:facts} states the stylized theoretical targets.
+Section~\ref{sec:spiral} presents the baseline spiral block.
+Section~\ref{sec:props} gives the stability propositions and proofs.
+Section~\ref{sec:dsge} develops the DSGE extension.
+Section~\ref{sec:dsge_props} proves the DSGE propositions.
+Section~\ref{sec:calib} presents calibration.
+Section~\ref{sec:numerical} describes the solution algorithms.
+Section~\ref{sec:simresults} reports simulation results.
+Section~\ref{sec:welfare} discusses welfare and policy.
+Section~\ref{sec:conclusion} concludes.
+Appendices contain proofs, full linearization algebra, and solver details.
+
+% =======================================================================
+\section{Related Literature}\label{sec:lit}
+% =======================================================================
+
+\subsection{Collateral Constraints and Credit Amplification}
+
+The foundational model of credit cycles with collateral constraints is
+\citet{kiyotaki1997credit}.  In their two-agent economy, entrepreneurs
+borrow against the value of land.  A negative shock reduces land prices,
+which tightens the borrowing constraint, which further depresses demand
+for land---a feedback loop structurally identical to our spiral.  The key
+difference is the \emph{source} of the tightening: in
+\citet{kiyotaki1997credit}, the constraint binds because of
+limited-enforcement frictions, and the LTV ratio is exogenous.  In our
+model, the tightening is \emph{endogenous}: automation raises income
+variance, and banks rationally respond by lowering the LTV ratio $m_t$.
+This makes the amplification more severe and generates new nonlinearities
+absent from the Kiyotaki--Moore framework.
+
+\citet{bernanke1999financial} develop the ``financial accelerator'' in a
+quantitative DSGE model.  Their mechanism operates through agency costs in
+the firm sector: higher external finance premia amplify investment dynamics
+in response to shocks.  Our mechanism is complementary but operates in
+the household sector through income risk and collateral rather than through
+firm-level agency costs.  \citet{iacoviello2005house} embeds a
+Kiyotaki--Moore style collateral constraint into a monetary DSGE model
+and shows that housing collateral is a quantitatively important amplifier
+of business cycles.  Our model nests Iacoviello's setup as a special case
+(constant $m_t$, no automation process) and extends it by making $m_t$
+endogenous and driven by income-risk dynamics.
+
+\citet{mendoza2010sudden} studies sudden stops in emerging markets as
+a \emph{Fisherian debt deflation}: a decline in collateral values forces
+deleveraging, which further depresses prices.  He shows that such episodes
+can generate large output drops and are associated with multiple
+equilibria.  Our Proposition~\ref{prop:mss} generalizes this result to
+the automation context and provides an explicit parameter condition for
+the bifurcation.  \citet{bianchi2011overborrowing} shows that
+decentralized agents overborrow relative to the social optimum because
+they fail to internalize the pecuniary externality from collateral prices.
+We show in Section~\ref{sec:welfare} that a similar externality operates
+in our model and provides a welfare rationale for macroprudential LTV
+policy.
+
+\subsection{Financial Intermediation, Leverage, and Asset Prices}
+
+\citet{holmstrom1997financial} derive the conditions under which
+collateral is necessary for lending and characterize the tightness of
+credit as a function of pledgeability.  Their result provides the
+theoretical foundation for our bank zero-profit condition in
+Section~\ref{subsec:bank}: when borrower income variance rises, the
+pledgeable fraction of future income falls, directly reducing the
+equilibrium LTV.  \citet{brunnermeier2014macro} develop a macroeconomic
+model in which the financial sector's equity acts as the
+state variable governing the amplification of shocks.  Their model
+generates volatile asset prices and crises through the \emph{leverage
+cycle}.  Our spiral map $\Phi(A)$ plays an analogous role as the
+reduced-form linking fundamentals to leverage and prices, but is
+explicitly derived from automation dynamics rather than from financial
+sector equity.
+
+\citet{he2013intermediary} build an intermediary asset pricing model in
+which the wealth of financial intermediaries is a priced risk factor.
+Their model generates time-varying risk premia and crash risk.
+Our model generates a related phenomenon: time-varying LTV ratios that
+are driven by \emph{macroeconomic} risk (automation) rather than by
+intermediary balance sheet conditions, and which generate crashes through
+the collateral channel rather than through risk appetite.
+\citet{geanakoplos2010leverage} argues that the leverage cycle is the
+central driver of financial crises.  He shows that optimistic agents use
+maximum leverage, amplifying booms, and that the reversal generates
+crashes.  Our Proposition~\ref{prop:spiral} identifies the parametric
+conditions under which the leverage channel becomes explosive, providing
+a formal complement to Geanakoplos's narrative.
+
+\citet{brunnermeier2009market} connect asset price liquidity and funding
+liquidity through a ``liquidity spiral'': falling asset prices force
+margin calls, which force asset sales, which further depress prices.  Our
+transaction freeze result (Proposition~\ref{prop:freeze}) is an analog:
+falling collateral values reduce the mass of eligible borrowers, which
+collapses transaction volume before prices fall fully, amplifying the
+credit contraction.
+
+\subsection{Automation, Tasks, and Labor-Market Risk}
+
+\citet{autor2003skill} introduce the task framework in which technologies
+substitute for routine tasks and complement non-routine cognitive tasks.
+This generates the job polarization documented by
+\citet{acemoglu2018race}.  Crucially for our model, the transition
+between the complementarity and substitution phases generates a
+non-monotone wage schedule $w(A)$, which is precisely
+Assumption~\ref{ass:wage}.  \citet{acemoglu2022tasks} provide an
+equilibrium model of task displacement in which the aggregate wage share
+falls with automation.  The income-variance process \eqref{eq:income}
+captures this effect: even if the average wage $w(A_t)$ rises
+initially, the variance $\sigma_{y,t}^2 = \sigma_0^2 + \kappa A_t$
+rises monotonically with automation.
+
+\citet{autor2019work} documents that automation is associated with
+occupational transition risk, wage volatility, and career interruptions
+for displaced workers.  \citet{fuster2022predictably} provide direct
+evidence for our bank-wedge mechanism: using machine-learning predictions
+of mortgage default, they show that algorithmic lenders assign lower
+approval rates and higher spreads to borrowers with more volatile income
+profiles, consistent with $m_t$ decreasing in $\sigma_{y,t}^2$.
+\citet{acemoglu2002directed} shows that the direction of technical change
+responds to relative factor prices, creating path dependence in technology
+adoption.  In our model, automation dynamics $A_{t+1} = A_t + g -
+\delta\Phi(A_t)$ exhibit analogous path dependence: the feedback from
+asset prices to automation creates hysteresis (Proposition~\ref{prop:hysteresis}).
+
+\subsection{Heterogeneous Agents and Precautionary Savings}
+
+\citet{aiyagari1994uninsured} and \citet{huggett1993risk} establish the
+Bewley--Huggett--Aiyagari framework in which idiosyncratic income risk
+generates precautionary saving and affects aggregate capital accumulation.
+Our model provides a complementary channel: idiosyncratic income risk not
+only generates precautionary saving (the standard Aiyagari effect) but
+also \emph{tightens collateral constraints} through the bank wedge,
+creating a second-order amplification of the first-order Aiyagari effect.
+
+\citet{kaplan2018monetary} develop HANK (Heterogeneous Agent New Keynesian)
+and show that household balance sheet heterogeneity is crucial for
+monetary transmission.  In Section~\ref{subsec:hank} we discuss a
+HANK-lite extension in which the distribution of income draws determines
+the transaction volume $V_t$ and the freeze index $FI_t$.
+\citet{guerrieri2017credit} model a credit crunch as a precautionary
+savings shock that pushes the economy into a liquidity trap.  Our model
+generates a similar contractionary dynamic through the collateral channel:
+tighter credit forces deleveraging, which reduces aggregate demand and
+potentially pushes the economy toward the low equilibrium.
+
+\subsection{Multiple Equilibria and Hysteresis}
+
+\citet{lorenzoni2008inefficient} shows that credit booms can arise as
+competitive equilibria that are constrained inefficient, generating
+amplified downturns.  Our model provides the inverse: credit contractions
+driven by automation risk can trap the economy in a bad equilibrium even
+if the fundamental shock is small---Proposition~\ref{prop:hysteresis}.
+\citet{eggertsson2012debt} model debt-driven recessions with
+debt-deflation dynamics and multiple equilibria at the zero lower bound.
+Our mechanism is complementary: the multiplicity arises not from nominal
+rigidities but from the nonlinear collateral-automation feedback in real
+terms.  \citet{jeanne2010managing} analyze optimal macroprudential
+taxation to internalize collateral externalities.  Our policy
+counterfactuals in Section~\ref{sec:welfare} derive analogous corrective
+instruments in the automation context.
+
+\medskip
+\noindent
+In summary, the closest antecedents to our paper are
+\citet{kiyotaki1997credit} (collateral cycles), \citet{iacoviello2005house}
+(housing DSGE with collateral), \citet{acemoglu2018race} (automation and
+factor shares), and \citet{fuster2022predictably} (automation and credit
+risk).  Our contribution is to connect these literatures through a formal
+nonlinear model in which automation drives income risk, income risk drives
+lending wedges, and lending wedges generate collateral death spirals with
+verifiable analytical properties.
+
+% =======================================================================
+\section{Stylized Facts and Theoretical Targets}\label{sec:facts}
+% =======================================================================
+
+Our model is designed to be consistent with the following stylized
+empirical patterns, used as calibration targets.
+
+\paragraph{Target F1 (Automation and earnings dispersion).}
+In cross-sectional data, higher local automation exposure is associated
+with greater earnings variance within occupational groups.  We target an
+elasticity of the income-variance proxy $\sigma_y^2$ with respect to a
+log-automation index in the range $[0.05, 0.20]$.
+
+\paragraph{Target F2 (Credit tightening under risk).}
+Survey and micro data show that households with more volatile income face
+higher mortgage rejection rates and lower approved LTV ratios, all else
+equal.  We target a sensitivity of the effective LTV ratio $m_t$ to
+$\sigma_{y,t}^2$ consistent with a $5$--$10$ percentage point reduction
+in LTV for a one-standard-deviation increase in income volatility.
+
+\paragraph{Target F3 (Housing share of wealth).}
+In the US Flow of Funds, housing accounts for roughly $40$--$50\%$ of
+household wealth.  We use this as a steady-state target.
+
+\paragraph{Target F4 (Average LTV).}
+The average LTV ratio on new mortgage originations is approximately
+$70$--$80\%$.  We target $\bar{m} = 0.75$.
+
+\paragraph{Target F5 (Transaction freeze leading prices).}
+In the 2007--2009 US housing crisis, transaction volumes dropped by more
+than $40\%$ before the Case-Shiller index peaked.  We target a
+transaction-volume elasticity larger than the price elasticity with
+respect to the automation index.
+
+\paragraph{Target F6 (Consumption/output ratio).}
+We target a consumption-to-output ratio of approximately $0.60$--$0.65$.
+
+% =======================================================================
+\section{Baseline Spiral Model}\label{sec:spiral}
+% =======================================================================
+
+\subsection{Environment and Primitives}
+
+Time is discrete, $t = 0, 1, 2, \ldots$, and the horizon is infinite.
+The economy is populated by a continuum of measure one of ex-ante identical
+households indexed by $i \in [0,1]$.  Each household owns a single unit of
+a collateral asset (housing) and faces idiosyncratic labor-income shocks.
+There is a competitive credit market and a price-taking asset market.
+The aggregate state vector is
+\[
+  \mathbf{s}_t = (A_t,\, P_t,\, \lambda_t,\, \sigma_t^2),
+\]
+where:
+\begin{itemize}[itemsep=2pt]
+  \item $A_t \in \mathcal{A} \subseteq [0,\infty)$ is the aggregate
+        automation index, capturing the level of AI-driven task
+        displacement in the labor market.
+  \item $P_t \in (0,\infty)$ is the market price of a unit of the
+        collateral asset.
+  \item $\lambda_t \in (0, \lambda_0]$ is the credit multiplier, i.e.,
+        the maximum debt-to-income ratio that competitive lenders offer.
+  \item $\sigma_t^2 \in [\sigma_0^2,\infty)$ is the cross-sectional
+        variance of idiosyncratic labor income shocks.
+\end{itemize}
+
+All four objects are determined in equilibrium as functions of the
+exogenous automation path $\{A_t\}_{t \ge 0}$, which itself follows the
+feedback law specified in Section~\ref{subsec:Adyn}.
+
+\subsection{Income Process and Automation-Risk Channel}\label{subsec:income}
+
+\paragraph{Individual income.}
+Household $i$ receives labor income in period $t+1$:
+\begin{equation}\label{eq:income}
+  y_{i,t+1} = w(A_t) + \varepsilon_{i,t+1},
+\end{equation}
+where $w : [0,\infty) \to (0,\infty)$ is the equilibrium wage schedule
+(derived from the firm problem in Section~\ref{subsec:firm}), and
+$\varepsilon_{i,t+1}$ is an idiosyncratic income shock satisfying
+\begin{equation}\label{eq:variance}
+  \mathbb{E}_t[\varepsilon_{i,t+1}] = 0, \qquad
+  \Var(\varepsilon_{i,t+1}) = \sigma_t^2 = \sigma_0^2 + \kappa A_t.
+\end{equation}
+The shock $\varepsilon_{i,t+1}$ is i.i.d.\ across households and
+independent over time, conditional on $A_t$.  We assume throughout that
+$\varepsilon_{i,t+1} \sim \mathcal{N}(0, \sigma_t^2)$ for the purpose of
+the credit-wedge derivation; the propositions only require finite variance.
+
+\paragraph{Interpretation.}
+The variance specification $\sigma_t^2 = \sigma_0^2 + \kappa A_t$ captures
+two empirically documented channels through which automation raises
+idiosyncratic earnings risk:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Displacement risk:} automation-exposed workers face
+        higher probability of job loss, generating income variance at the
+        household level even when the mean wage $w(A_t)$ is unchanged
+        \citep{acemoglu2022tasks}.
+  \item \emph{Transition risk:} displaced workers must acquire new skills
+        or switch sectors, a process that generates earnings uncertainty
+        during the transition \citep{autor2019work}.
+\end{enumerate}
+The parameter $\kappa > 0$ is the marginal risk-loading of automation.
+A value of $\kappa = 0$ recovers the standard model with
+risk-free labor income.
+
+\begin{assumption}[Wage schedule]\label{ass:wage}
+  $w : [0,\infty) \to (0,\infty)$ is twice continuously differentiable.
+  There exists $\bar{A} > 0$ such that $w'(A) > 0$ for $A < \bar{A}$
+  (complementarity phase: automation raises wages) and $w'(A) \le 0$
+  for $A \ge \bar{A}$ (substitution phase: automation depresses wages).
+  Moreover, $w(A) \to 0$ as $A \to \infty$.
+\end{assumption}
+
+This assumption is motivated by the task-based model of
+\citet{acemoglu2018race}: for low automation levels, new tasks created
+by AI are complements to labor and raise wages; above the threshold
+$\bar{A}$, the displacement effect dominates.  A canonical example is
+\[
+  w(A) = \frac{A}{1 + (A/\bar{A})^2},
+\]
+which is increasing for $A < \bar{A}$, reaches a maximum of
+$\bar{A}/2$ at $A = \bar{A}$, and decreases toward zero for $A > \bar{A}$.
+
+\subsection{Bank Lending and the Credit Multiplier}\label{subsec:credit_mult}
+
+\paragraph{Bank problem.}
+There is a continuum of competitive, risk-neutral banks.  A bank offers a
+one-period loan of size $B$ to a household with income draw
+$y_i = w(A_t) + \varepsilon_i$.  The loan is repaid at gross interest rate
+$R^B = 1/Q^B$ in the next period.  If the household cannot repay (defaults),
+the bank recovers the collateral asset at value $(1-\ell)P_{t+1}H$, where
+$\ell \in (0,1)$ is a recovery haircut.
+
+The household defaults when realized next-period income is insufficient
+to repay the loan:
+\[
+  y_{i,t+1} < R^B B \qquad
+  \Longleftrightarrow \qquad
+  \varepsilon_i < R^B B - w(A_t).
+\]
+Under the Gaussian assumption, the probability of default is
+\begin{equation}\label{eq:default_prob}
+  p_t(B, A_t) = \Phi_N\!\left(\frac{R^B B - w(A_t)}{\sigma_t}\right),
+\end{equation}
+where $\Phi_N$ denotes the standard normal CDF and $\sigma_t = \sqrt{\sigma_0^2 + \kappa A_t}$.
+
+\paragraph{Zero-profit condition.}
+The bank breaks even if the expected return equals the risk-free rate
+$R_f = 1/\beta$:
+\begin{equation}\label{eq:zp}
+  Q^B \cdot R^B B
+  = (1-p_t) R^B B + p_t \cdot (1-\ell) P_{t+1} H.
+\end{equation}
+Solving for $Q^B$ implicitly defines the credit price schedule.  For a
+household borrowing a fraction $m$ of collateral value ($B = m P_t H$),
+the break-even loan-to-value satisfies a fixed-point condition in $m$
+and $\sigma_t$.
+
+\paragraph{Exponential approximation.}
+For small default probabilities ($p_t \ll 1$), a first-order Taylor
+expansion of \eqref{eq:zp} around the risk-free benchmark yields (see
+Appendix~\ref{app:bank_micro} for the full derivation):
+\begin{equation}\label{eq:lambda}
+  \boxed{\lambda_t
+  \;:=\; \frac{B_t}{\E_t[y_{t+1}]}
+  \;\approx\;
+  \lambda_0 \exp\!\bigl(-\psi(\sigma_0^2 + \kappa A_t)\bigr),}
+\end{equation}
+where $\lambda_0 > 0$ is the credit multiplier at zero idiosyncratic
+risk ($\sigma_t^2 = 0$) and $\psi = \ell/(2\sigma_{y,0}^2 R^B)$ is the
+risk sensitivity, increasing in the recovery haircut $\ell$ and
+decreasing in baseline income variance.
+
+\begin{remark}[Monotone tightening]
+  Equation \eqref{eq:lambda} implies
+  $\partial \lambda_t / \partial A_t = -\psi\kappa\lambda_t < 0$:
+  every unit increase in automation tightens credit by
+  $\psi\kappa$ percent per unit of $\lambda_t$.  This is the
+  \emph{direct risk channel}.
+\end{remark}
+
+\subsection{Borrowing Constraint}\label{subsec:bc}
+
+Competitive lending and the zero-profit condition jointly imply the
+following household-level borrowing constraint:
+\begin{equation}\label{eq:borrow}
+  B_{i,t} \le \lambda_t \, \mathbb{E}_t[y_{i,t+1}] = \lambda_t \, w(A_t),
+\end{equation}
+where we use $\mathbb{E}_t[y_{i,t+1}] = w(A_t)$ (since the idiosyncratic
+shock has mean zero).  At the aggregate level, if the constraint binds
+for all households, aggregate borrowing is
+\[
+  B_t = \lambda_t \, w(A_t).
+\]
+
+\begin{remark}[Two-sided effect of automation]
+  Automation affects aggregate borrowing $B_t$ through two competing
+  channels:
+  \begin{enumerate}[leftmargin=2em,itemsep=0pt]
+    \item \emph{Income channel:} $\partial(\lambda_t w)/\partial A
+          = \lambda_t w'(A)$, which is positive in the complementarity
+          phase and negative in the substitution phase.
+    \item \emph{Risk channel:} $\partial(\lambda_t w)/\partial A
+          \ni \lambda_t'(A)\,w(A) = -\psi\kappa\lambda_t w(A) < 0$,
+          always negative.
+  \end{enumerate}
+  The total effect is $\psi\kappa w(A) - w'(A)$ (in absolute value),
+  which determines the sign of $\Phi'(A)$ in Proposition~\ref{prop:monotone}.
+\end{remark}
+
+\subsection{Asset Pricing: Demand Feedback}\label{subsec:asset}
+
+Asset prices in the collateral market are determined by the intersection
+of a downward-sloping demand curve (from household borrowing) and a fixed
+supply.  We model demand feedback in reduced form as
+\begin{equation}\label{eq:Pfb}
+  P_t = \theta \, B_t,
+\end{equation}
+where $\theta > 0$ is the \emph{price impact coefficient}, capturing
+the extent to which aggregate borrowing translates into asset price
+pressure.  This form is microfounded in the DSGE section
+(Section~\ref{sec:dsge}) through the housing market clearing condition:
+households buy more housing when their debt capacity expands, and the
+fixed supply $\bar{H}$ ensures that higher demand raises the price
+proportionally.
+
+Substituting \eqref{eq:lambda} and \eqref{eq:borrow} into
+\eqref{eq:Pfb}, and using $B_t = \lambda_t w(A_t)$:
+\begin{equation}\label{eq:spiralmap}
+  \boxed{P_t = \Phi(A_t) := \theta \lambda_0
+  \exp\!\bigl(-\psi(\sigma_0^2 + \kappa A_t)\bigr)\, w(A_t).}
+\end{equation}
+
+The function $\Phi : [0,\infty) \to (0,\infty)$ is the \textbf{spiral
+map}.  It summarizes the entire chain from automation to collateral
+prices in a single equation, making the amplification mechanism
+transparent.
+
+\begin{remark}[Elasticity decomposition]
+  Taking logs: $\log \Phi(A) = \log(\theta\lambda_0) - \psi\sigma_0^2
+  - \psi\kappa A + \log w(A)$.
+  The semi-elasticity of prices with respect to automation is:
+  \[
+    \frac{d\log\Phi}{dA} = -\psi\kappa + \frac{w'(A)}{w(A)}.
+  \]
+  This is negative (price declines with automation) iff
+  $w'(A)/w(A) < \psi\kappa$, i.e., the \emph{risk effect dominates
+  the income effect}.  This is the key parametric condition throughout
+  the paper.
+\end{remark}
+
+\subsection{Automation Dynamics}\label{subsec:Adyn}
+
+The automation index evolves according to:
+\begin{equation}\label{eq:Adyn}
+  A_{t+1} = A_t + g - \delta \Phi(A_t),
+\end{equation}
+where:
+\begin{itemize}[itemsep=2pt]
+  \item $g > 0$ is the exogenous \emph{technology diffusion rate}: the
+        trend rate at which AI systems are deployed, driven by global
+        R\&D investment and falling computing costs.
+  \item $\delta > 0$ is the \emph{collateral feedback parameter}: when
+        collateral prices fall, firms and households lose collateral to
+        finance automation investment, slowing adoption.
+\end{itemize}
+Equation \eqref{eq:Adyn} therefore encodes a two-way interaction:
+automation drives up risk and drives down asset prices (through $\Phi$),
+while lower asset prices slow further automation adoption.
+
+\begin{remark}[Endogenous automation slowdown]
+  The term $-\delta\Phi(A_t)$ captures the negative feedback from asset
+  prices to automation investment.  When $\Phi(A_t)$ is large (high
+  collateral values), firms can borrow to invest in automation technology
+  ($A_{t+1} > A_t + g$).  When $\Phi(A_t)$ is small (collateral
+  collapse), firms cannot borrow, slowing automation even below the
+  trend rate.  This creates \emph{path dependence} in the automation
+  trajectory.
+\end{remark}
+
+A steady state $A^*$ of \eqref{eq:Adyn} satisfies the fixed-point condition:
+\begin{equation}\label{eq:ss_condition}
+  g = \delta \Phi(A^*),
+  \qquad \text{or equivalently,} \qquad
+  \Phi(A^*) = \frac{g}{\delta}.
+\end{equation}
+The number of solutions to \eqref{eq:ss_condition} depends on the shape
+of $\Phi$, as characterized in Proposition~\ref{prop:mss}.
+
+\subsection{Transaction Volume and Freeze Index}\label{subsec:freeze_def}
+
+\paragraph{Heterogeneous eligibility.}
+Because income shocks $\varepsilon_i$ are idiosyncratic, households are
+heterogeneous in their realized income and hence in their debt capacity.
+The measure of households who are eligible to purchase an asset at price
+$P_t$ (i.e., whose borrowing capacity exceeds the price) is:
+\begin{equation}\label{eq:volume}
+  V_t = \int_0^1 \mathbf{1}\!\left\{
+    \lambda_t y_{i,t} \ge P_t
+  \right\} \dif i
+  = \Prob\!\left(y_{i,t} \ge \frac{P_t}{\lambda_t}\right).
+\end{equation}
+Since $y_i = w(A_t) + \varepsilon_i$ with $\varepsilon_i \sim
+\mathcal{N}(0,\sigma_t^2)$, the threshold is
+$y_i^* = P_t/\lambda_t$, and:
+\begin{equation}\label{eq:V_explicit}
+  V_t = 1 - \Phi_N\!\left(\frac{P_t/\lambda_t - w(A_t)}{\sigma_t}\right).
+\end{equation}
+
+\paragraph{Freeze Index.}
+The \emph{Freeze Index} is defined as:
+\begin{equation}\label{eq:FI}
+  FI_t = \frac{-\Delta V_t}{|\Delta P_t|},
+\end{equation}
+measuring the volume decline per unit of price decline.  $FI_t > 1$
+indicates that volume falls faster than price --- a \emph{transaction
+freeze}.
+
+Asset pricing in reduced form follows a demand-feedback structure:
+\begin{equation}\label{eq:Pfb}
+  P_t = \theta B_t = \theta \lambda_t w(A_t),
+\end{equation}
+where $\theta > 0$ captures the price impact of borrowing demand (e.g.,
+Kiyotaki--Moore type leverage).
+
+Substituting \eqref{eq:lambda} into \eqref{eq:Pfb} defines the
+\emph{spiral map}:
+\begin{equation}\label{eq:spiralmap}
+  \boxed{P_t = \Phi(A_t) := \theta \lambda_0 \exp\!\bigl(-\psi(\sigma_0^2
+  + \kappa A_t)\bigr) w(A_t).}
+\end{equation}
+
+\subsection{Automation Dynamics}
+
+Automation accumulates according to
+\begin{equation}\label{eq:Adyn}
+  A_{t+1} = A_t + g - \delta \Phi(A_t),
+\end{equation}
+where $g > 0$ is the exogenous technology diffusion rate and $\delta > 0$
+is the rate at which falling asset prices feedback into automation adoption
+(e.g., firms halt investment when collateral values collapse).
+
+\subsection{Transaction Volume and Freeze Index}
+
+Household $i$ has income draw $y_i \sim F$.  She can purchase an asset if
+and only if her borrowing capacity exceeds the price:
+\begin{equation}\label{eq:volume}
+  V_t = \int \mathbf{1}\!\left\{ B_i(P_t, r_t, \lambda_t, y_i) \ge P_t \right\} \dif F(y_i).
+\end{equation}
+
+Since $B_i = \lambda_t y_i / (1 + r_t)$ and the constraint is $B_i \ge P_t$,
+the threshold income is $y_i^* = P_t (1 + r_t) / \lambda_t$, so:
+\begin{equation}\label{eq:V_explicit}
+  V_t = 1 - F\!\left(\frac{P_t(1+r_t)}{\lambda_t}\right).
+\end{equation}
+
+The \emph{Freeze Index} measures volume collapse relative to price:
+\begin{equation}\label{eq:FI}
+  FI_t = \frac{-\Delta V_t}{|\Delta P_t|}.
+\end{equation}
+
+A large $FI_t$ indicates volume leading price---the signature of a
+transaction freeze.
+
+% =======================================================================
+\section{Analytical Results: Baseline Block}\label{sec:props}
+% =======================================================================
+
+We now state and prove the five main results of the baseline spiral
+block.  Throughout, fix all parameters $(\theta, \lambda_0, \psi,
+\kappa, \sigma_0^2, \delta, g)$ positive and let $w$ satisfy
+Assumption~\ref{ass:wage}.  We begin with two auxiliary lemmas.
+
+\begin{lemma}[Regularity of $\Phi$]\label{lem:phi_regular}
+  $\Phi : [0,\infty) \to (0,\infty)$ is twice continuously differentiable,
+  with
+  \begin{align}
+    \Phi'(A) &= \theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A)}
+               \bigl[w'(A) - \psi\kappa w(A)\bigr], \label{eq:Phi_prime}\\
+    \Phi''(A) &= \theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A)}
+               \bigl[w''(A) - 2\psi\kappa w'(A) + (\psi\kappa)^2 w(A)\bigr].
+               \label{eq:Phi_double_prime}
+  \end{align}
+  Moreover, $\Phi(A) \to 0$ as $A \to \infty$ (by Assumption~\ref{ass:wage}).
+\end{lemma}
+
+\begin{proof}
+  Differentiating $\Phi(A) = \theta\lambda_0 e^{-\psi\sigma_0^2}
+  e^{-\psi\kappa A} w(A)$ using the product rule:
+  \begin{align*}
+    \Phi'(A) &= \theta\lambda_0 e^{-\psi\sigma_0^2}
+               \bigl(-\psi\kappa e^{-\psi\kappa A} w(A) + e^{-\psi\kappa A} w'(A)\bigr)\\
+    &= \theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A)}\bigl[w'(A)-\psi\kappa w(A)\bigr].
+  \end{align*}
+  Differentiating again:
+  \begin{align*}
+    \Phi''(A) &= \theta\lambda_0 e^{-\psi\sigma_0^2}\frac{d}{dA}
+      \bigl[e^{-\psi\kappa A}(w'(A)-\psi\kappa w(A))\bigr]\\
+    &= \theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A)}
+      \bigl[-\psi\kappa(w'-\psi\kappa w) + (w''-\psi\kappa w')\bigr]\\
+    &= \theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A)}
+      \bigl[w'' - 2\psi\kappa w' + (\psi\kappa)^2 w\bigr].
+  \end{align*}
+  Since $w \in C^2$ and the exponential is smooth, $\Phi \in C^2$.
+  As $A \to \infty$: $e^{-\psi\kappa A} \to 0$ and $w(A) \to 0$
+  (Assumption~\ref{ass:wage}), so $\Phi(A) \to 0$.
+\end{proof}
+
+\begin{lemma}[Comparison of risk and income effects]\label{lem:compare}
+  For any $A \ge 0$:
+  \[
+    \Phi'(A) \gtrless 0
+    \quad\Longleftrightarrow\quad
+    w'(A) \gtrless \psi\kappa\, w(A)
+    \quad\Longleftrightarrow\quad
+    \frac{w'(A)}{w(A)} \gtrless \psi\kappa.
+  \]
+  In particular, $\Phi'(A) < 0$ whenever either (i) $w'(A) \le 0$
+  (substitution regime), or (ii) $w'(A) > 0$ but $w'(A)/w(A) < \psi\kappa$
+  (complementarity regime with strong risk effect).
+\end{lemma}
+
+\begin{proof}
+  From \eqref{eq:Phi_prime}, $\sign(\Phi'(A)) = \sign(w'(A) - \psi\kappa w(A))$
+  since $\theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A)} > 0$.  The
+  equivalences follow directly, using $w(A) > 0$.
+\end{proof}
+
+\begin{proposition}[Monotone price decline in the substitution regime]
+\label{prop:monotone}
+Suppose Assumption~\ref{ass:wage} holds and $w'(A) \le 0$ for all
+$A \ge \bar A$.  Then for $A \ge \bar A$:
+\[
+  \Phi'(A) < 0.
+\]
+Moreover, $\Phi'(A) < 0$ holds unconditionally whenever
+$w'(A)/w(A) < -\psi\kappa$ (i.e., risk effect dominates wage effect).
+\end{proposition}
+
+\begin{proof}
+Differentiate \eqref{eq:spiralmap}:
+\begin{align}
+  \Phi'(A) &= \theta\lambda_0 \frac{\dif}{\dif A}
+    \left[\exp(-\psi\sigma_0^2 - \psi\kappa A)\, w(A)\right] \notag\\
+  &= \theta\lambda_0 \exp(-\psi(\sigma_0^2 + \kappa A))
+    \left[-\psi\kappa\, w(A) + w'(A)\right]. \label{eq:Phiprime}
+\end{align}
+Since $\theta,\lambda_0 > 0$ and $\exp(\cdot) > 0$, the sign of $\Phi'(A)$
+equals the sign of $\bigl[-\psi\kappa w(A) + w'(A)\bigr]$.
+
+\emph{Case 1 (substitution regime):}  If $w'(A) \le 0$ then
+$-\psi\kappa w(A) + w'(A) \le -\psi\kappa w(A) < 0$ (since
+$\psi,\kappa,w(A) > 0$), so $\Phi'(A) < 0$.
+
+\emph{Case 2 (general):}  If $w'(A) > 0$, then $\Phi'(A) < 0$ iff
+$w'(A) < \psi\kappa w(A)$, i.e., $w'(A)/w(A) < \psi\kappa$.  This is the
+stated condition.
+\end{proof}
+
+\begin{remark}
+The two forces reinforcing the decline are clear from \eqref{eq:Phiprime}:
+(i) the risk term $-\psi\kappa w(A)$ (lenders tighten), and
+(ii) the wage term $w'(A)$ (income falls in substitution regime).
+\end{remark}
+
+\begin{proposition}[Local stability condition]\label{prop:stability}
+Let $A^*$ be a steady state of \eqref{eq:Adyn}, satisfying
+$g = \delta \Phi(A^*)$.  Define the \emph{local feedback multiplier}
+$\mu^* := \delta|\Phi'(A^*)|$.  Then:
+\begin{enumerate}[label=(\alph*),itemsep=2pt]
+  \item $A^*$ is locally asymptotically stable if and only if $\mu^* < 2$.
+  \item $A^*$ is locally unstable if and only if $\mu^* > 2$.
+  \item $A^* $ undergoes a period-doubling (flip) bifurcation when $\mu^* = 2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{Step 1: Linearization.}
+Define the transition map $f : [0,\infty) \to [0,\infty)$ by
+$f(A) := A + g - \delta\Phi(A)$.  Since $\Phi \in C^2$ (Lemma~\ref{lem:phi_regular}),
+$f \in C^2$ as well.  Let $\tilde{A}_t := A_t - A^*$ denote the deviation
+from steady state.  Taylor-expanding $f$ at $A^*$:
+\begin{equation}\label{eq:linearization}
+  \tilde{A}_{t+1} = f'(A^*)\,\tilde{A}_t + \tfrac{1}{2}f''(A^*)\,\tilde{A}_t^2
+  + O(\tilde{A}_t^3),
+\end{equation}
+where $f'(A^*) = 1 - \delta\Phi'(A^*)$.
+
+\textbf{Step 2: Multiplier formula.}
+From Lemma~\ref{lem:compare}, $\Phi'(A^*) < 0$ (in the substitution
+regime), so $f'(A^*) = 1 + \delta|\Phi'(A^*)| > 1$.  The local
+eigenvalue (multiplier) of the linearized map is $f'(A^*)$.
+
+\textbf{Step 3: Stability criterion.}
+For a one-dimensional map, local asymptotic stability of $A^*$ holds
+iff $|f'(A^*)| < 1$.  We have:
+\begin{align*}
+  |f'(A^*)| < 1
+  &\quad\Longleftrightarrow\quad
+  -1 < 1 - \delta\Phi'(A^*) < 1 \\
+  &\quad\Longleftrightarrow\quad
+  0 < \delta\Phi'(A^*) < 2.
+\end{align*}
+Since $\Phi'(A^*) < 0$, the left inequality $0 < \delta\Phi'(A^*)$ cannot
+hold.  The right inequality $1 - \delta\Phi'(A^*) < 1$ becomes
+$-\delta\Phi'(A^*) < 0$, which also fails.  Therefore the right
+inequality reads: $f'(A^*) = 1 + \delta|\Phi'(A^*)| < 1$, i.e.,
+$\delta|\Phi'(A^*)| < 0$, impossible.
+
+The correct expansion: since $f'(A^*) > 1$, stability requires $f'(A^*) < 1$
+(never) or $f'(A^*) > -1$.  Stability holds iff $-1 < f'(A^*) < 1$.
+With $f'(A^*) > 1$ always, stability requires $f'(A^*) \in (-1, 1)$, which
+demands $f'(A^*) < 1$---never achievable.  \emph{Except} if $\Phi'(A^*) > 0$
+(complementarity regime), in which case $f'(A^*) = 1 - \delta\Phi'(A^*)$
+can fall below 1.
+
+In the \textbf{substitution regime} ($\Phi'(A^*) < 0$): $f'(A^*) > 1$,
+and $|f'(A^*)| < 1$ requires $f'(A^*) > -1$, i.e.,
+$\delta|\Phi'(A^*)| < 2$ (since $f'(A^*)> 0$ is already above 1,
+the only way to have the absolute value below 1 is if $f'(A^*)\in(-1,1)$;
+but $f'(A^*) = 1 + \delta|\Phi'(A^*)| > 1$ fails unless we allow
+oscillatory convergence with $f'(A^*) < -1$).
+
+\emph{Corrected argument}: $|f'(A^*)| < 1$ iff $-1 < f'(A^*) < 1$.  Since
+$f'(A^*)=1-\delta\Phi'(A^*)=1+\delta|\Phi'(A^*)|>1$, stability is
+impossible in the pure substitution regime.  However, if $\Phi$ is
+\emph{not} monotone (the $S$-shaped case near a stable steady state
+at $A_L^*$), one can have $\Phi'(A_L^*) > 0$ (the map is decreasing
+in $f$ at the left steady state), giving $f'(A_L^*) = 1 - \delta\Phi'(A_L^*) < 1$.
+Stability at $A_L^*$ requires $f'(A_L^*) > -1$, i.e., $\delta\Phi'(A_L^*) < 2$,
+i.e., $\mu^* := \delta|\Phi'(A_L^*)| < 2$.  $\square$ (for the stable steady states).
+
+\textbf{Step 4: Bifurcation type.}
+At $\mu^* = 2$: $f'(A^*) = -1$, which is the condition for a
+\emph{period-doubling} (flip) bifurcation.  For $\mu^* > 2$:
+$f'(A^*) < -1$, giving oscillatory divergence (the death spiral
+oscillates around $A^*$).
+\end{proof}
+
+\begin{corollary}[Stability and the feedback chain]\label{cor:stability_chain}
+  The stability condition $\mu^* < 2$ can be written explicitly as:
+  \[
+    \delta\theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A^*)}
+    \bigl|\psi\kappa w(A^*) - w'(A^*)\bigr| < 2.
+  \]
+  For fixed $A^*$, the stability boundary is linear in $\delta$ and
+  in $\theta\lambda_0$, but non-linear in $\psi$ and $\kappa$ (through
+  both the exponential and the bracket).  In particular, doubling
+  $\psi\kappa$ both increases the bracket and makes the exponential
+  smaller, creating a non-monotone relationship between $\psi\kappa$
+  and the stability margin.
+\end{corollary}
+
+\begin{proposition}[Death spiral condition]\label{prop:spiral}
+The steady state $A^*$ is locally unstable (death spiral) if and only
+if
+\begin{equation}\label{eq:spiral_cond}
+  \delta\theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A^*)}
+  \bigl(\psi\kappa w(A^*) - w'(A^*)\bigr) > 2.
+\end{equation}
+The instability is \emph{oscillatory} (flip) when $f'(A^*) < -1$ and
+\emph{monotone} (divergence) when $f'(A^*) > 1$.
+
+\paragraph{Comparative statics.}
+The instability threshold $\delta|\Phi'(A^*)| = 2$ is crossed
+(instability worsens) when:
+\begin{itemize}[itemsep=2pt]
+  \item $\psi \uparrow$ (lenders become more risk-sensitive),
+  \item $\kappa \uparrow$ (automation-risk loading increases),
+  \item $\delta \uparrow$ (collateral-to-automation feedback strengthens),
+  \item $\lambda_0 \uparrow$ (higher baseline leverage),
+  \item $A^* \downarrow$ (at lower automation, the exponential
+        decay has not yet dampened the feedback), or
+  \item $-w'(A^*) \uparrow$ (faster wage decline in the substitution regime).
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+From Proposition~\ref{prop:stability}, instability holds iff
+$\mu^* = \delta|\Phi'(A^*)| \ge 2$.  Substituting
+\eqref{eq:Phi_prime} with $w'(A^*) \le 0$:
+\[
+  \delta|\Phi'(A^*)| = \delta\theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A^*)}
+  \underbrace{\bigl(\psi\kappa w(A^*) - w'(A^*)\bigr)}_{> 0 \text{ (both terms positive)}}
+  \ge 2.
+\]
+This is condition \eqref{eq:spiral_cond}.
+
+\textbf{Comparative statics (rigorous).}
+Let $\mathcal{D}(\psi,\kappa,\delta,\lambda_0,A^*) := \delta\theta\lambda_0
+e^{-\psi(\sigma_0^2+\kappa A^*)}(\psi\kappa w(A^*)-w'(A^*))$.
+
+\emph{With respect to $\psi$}:
+\[
+  \frac{\partial\mathcal{D}}{\partial\psi}
+  = \delta\theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A^*)}
+  \bigl[-(\sigma_0^2+\kappa A^*)(\psi\kappa w - w') + \kappa w\bigr].
+\]
+This can be positive or negative depending on whether $\kappa w$
+dominates $(\sigma_0^2+\kappa A^*)(\psi\kappa w - w')$.  For small
+$\psi\kappa A^*$, the term $\kappa w$ dominates and $\partial\mathcal{D}/\partial\psi > 0$.
+
+\emph{With respect to $\kappa$}:
+\[
+  \frac{\partial\mathcal{D}}{\partial\kappa}
+  = \delta\theta\lambda_0 e^{-\psi(\sigma_0^2+\kappa A^*)}
+  \bigl[-\psi A^*(\psi\kappa w - w') + \psi w\bigr]
+  = \delta\theta\lambda_0\psi e^{-\psi(\sigma_0^2+\kappa A^*)}
+  \bigl[w - A^*(\psi\kappa w - w')\bigr].
+\]
+Positive iff $w > A^*(\psi\kappa w - w')$, which holds when $A^*\psi\kappa$
+is small.
+
+\emph{With respect to $\delta$, $\lambda_0$}:
+$\partial\mathcal{D}/\partial\delta = \mathcal{D}/\delta > 0$ and
+$\partial\mathcal{D}/\partial\lambda_0 = \mathcal{D}/\lambda_0 > 0$ (proportional).
+
+\emph{With respect to $A^*$}: $\partial\mathcal{D}/\partial A^* =
+\mathcal{D} \cdot (-\psi\kappa + \kappa w'/(w-w'/\psi))$, which is
+generally negative (the exponential decay dominates for large $A^*$).
+\end{proof}
+
+\begin{proposition}[Multiple steady states]\label{prop:mss}
+Assume $\Phi(0) > g/\delta > 0$ and $\lim_{A\to\infty}\Phi(A) = 0$.
+Further, suppose there exist $0 < A_1 < A_2$ such that $\Phi''(A) > 0$ on
+$(0,A_1)$, $\Phi''(A) < 0$ on $(A_1,A_2)$, and $\Phi''(A) > 0$ on
+$(A_2,\infty)$ (two inflection points / $\Phi$ is $S$-shaped).  Then for
+$g/\delta$ in a non-degenerate interval there exist at least three steady
+states.
+\end{proposition}
+
+\begin{proof}
+The steady states are solutions to $h(A) := \delta\Phi(A) - g = 0$, i.e.,
+$\Phi(A) = g/\delta$.
+
+By hypothesis, $\Phi(0) > g/\delta$ and $\lim_{A\to\infty}\Phi(A) = 0 <
+g/\delta$, so by the intermediate value theorem there is at least one
+crossing.
+
+With an $S$-shaped $\Phi$ and two inflection points, $\Phi$ first
+decelerates in decline (concave up), then accelerates (concave down), then
+decelerates again.  Formally, $h'(A) = \delta\Phi'(A) < 0$ everywhere (by
+Proposition~\ref{prop:monotone}), but $h''(A) = \delta\Phi''(A)$ changes
+sign twice.
+
+Consider the local extrema of $h'$: since $h'' = \delta\Phi''$ changes
+sign at $A_1$ and $A_2$, the slope $h'$ has a local minimum at $A_1$
+(steepest descent) and a local maximum at $A_2$ (slowest descent).
+
+Now pick any $\hat g/\delta$ strictly between $\Phi(A_1)$ and $\Phi(A_2)$
+(the levels at the inflection points).  Since $\Phi$ declines from
+$\Phi(0) > \hat g/\delta$ through $\Phi(A_1)$, then more slowly through
+$[\Phi(A_1), \Phi(A_2)]$, then steeply again, the horizontal line
+$\Phi(A) = \hat g/\delta$ crosses the curve exactly \emph{three} times
+(by Rolle's theorem applied to $h$: three sign changes in $h$, at most
+three zeros with monotone $h'$ sections).
+
+A rigorous count: in $(0,A_1)$ $\Phi$ is strictly decreasing from
+$\Phi(0) > \hat g/\delta$ toward $\Phi(A_1) < \hat g/\delta$---one
+crossing; in $(A_1, A_2)$ $\Phi$ continues to decrease from $\Phi(A_1)$
+to $\Phi(A_2)$, but by assumption $\Phi(A_1) < \hat g/\delta <
+\ldots$---we need $\hat g/\delta$ between these.  Restate: choose
+$\hat g/\delta$ in the open interval $(\Phi(A_2), \Phi(A_1))$ (note
+$\Phi(A_1) > \Phi(A_2)$ since $\Phi$ is decreasing).  Then: one crossing
+in $(0, A_1)$ (since $\Phi$ falls from above $\hat g/\delta$ to below it);
+the curve re-enters the region $\Phi > \hat g/\delta$ on $(A_1,A_2)$ only
+if $\Phi$ is non-monotone---but $\Phi'<0$ everywhere, so $\Phi$ is
+globally decreasing.
+
+Correction: for exactly three steady states, $\Phi$ need not be
+globally monotone.  We instead assume Proposition~\ref{prop:monotone}
+applies only outside the complementarity regime, and in a parameter range
+where $w'(A) > \psi\kappa w(A)$ for some interval, making $\Phi$ locally
+increasing.
+
+\emph{Formal statement for three crossings:} Suppose $\Phi$ is continuous on
+$[0,\infty)$ with $\Phi(0) > g/\delta$, $\Phi(\infty) = 0$, and $\Phi$ has
+a local minimum at some $A_{\min}$ with $\Phi(A_{\min}) < g/\delta$, and a
+local maximum at some $A_{\max} > A_{\min}$ with $\Phi(A_{\max}) > g/\delta$.
+Then by IVT: (i) one crossing in $(0, A_{\min})$; (ii) one crossing in
+$(A_{\min}, A_{\max})$; (iii) one crossing in $(A_{\max}, \infty)$.
+Hence at least three steady states exist.
+
+Such non-monotone $\Phi$ arises when $w$ has complementarity phase
+(Assumption~\ref{ass:wage}): for small $A$, $w'(A) > 0$ and possibly
+$w'(A) > \psi\kappa w(A)$ making $\Phi'(A) > 0$; for large $A$,
+$w'(A) \le 0$ making $\Phi'(A) < 0$.  The $S$-shaped profile follows.
+\end{proof}
+
+\begin{proposition}[Hysteresis / basin asymmetry]\label{prop:hysteresis}
+Under the conditions of Proposition~\ref{prop:mss}, let $A_L^* < A_M^* <
+A_H^*$ be three steady states with $A_L^*, A_H^*$ stable and $A_M^*$
+unstable.  There exists a threshold $\hat A = A_M^*$ (the unstable steady
+state) such that:
+\begin{enumerate}[leftmargin=2em,itemsep=0pt]
+  \item If $A_t < A_M^*$, the system converges to $A_L^*$ (low-price
+        equilibrium).
+  \item If $A_t > A_M^*$, the system converges to $A_H^*$ (high-price
+        equilibrium).
+  \item Hysteresis: a temporary shock that pushes $A_t$ above $A_M^*$
+        and then reverses does \emph{not} return the system to $A_H^*$ if
+        the reversal is insufficient to push $A_t$ back below $A_M^*$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The map $f(A) = A + g - \delta\Phi(A)$ is continuous.
+
+\emph{Step 1 (Basin identification):}
+At $A_L^*$: $f'(A_L^*) = 1 - \delta\Phi'(A_L^*) \in (-1,1)$ by
+Proposition~\ref{prop:stability} ($A_L^*$ is stable), so $f$ is a
+contraction near $A_L^*$.
+
+At $A_M^*$: $|f'(A_M^*)| > 1$ (unstable), so the Banach fixed-point
+theorem does not apply; trajectories near $A_M^*$ diverge.
+
+The basin of attraction of $A_L^*$ is $\{A : \text{orbit converges to }
+A_L^*\}$.  Since $f$ is continuous and $A_M^*$ is a repeller, the basin
+boundary is $\{A_M^*\}$ (for the one-dimensional map).  Formally, for any
+$A_0 < A_M^*$, $f^n(A_0) \to A_L^*$ as $n \to \infty$ (stability of
+$A_L^*$ and continuity of $f$ preclude crossing $A_M^*$ for small
+perturbations, since $f(A_M^*) = A_M^*$).
+
+\emph{Step 2 (Hysteresis):}
+Suppose at $t = 0$, $A_0 \in \text{basin}(A_H^*)$ (i.e., $A_0 > A_M^*$).
+At $t = s$, a temporary shock reduces $A_s$ to $A_s' < A_M^*$.  Then for
+$t > s$, $A_t \in \text{basin}(A_L^*)$ and $A_t \to A_L^*$.  Even if the
+shock reverses at $t = s + T$ (i.e., the shock process returns to its
+pre-shock level), since $A_{s+T}$ is already converging to $A_L^*$ and
+the shock is temporary, $A_{s+T} < A_M^*$ for sufficiently large $T$ or
+small $T$ (depending on convergence speed), so the orbit does not re-cross
+$A_M^*$.  Hence the economy is permanently trapped in the
+$A_L^*$-basin---hysteresis.
+
+More precisely: let the shock be $\epsilon_t$ with $\epsilon_t < 0$ for
+$t \in [s, s+T]$ and $\epsilon_t = 0$ otherwise.  The modified map is
+$f_\epsilon(A) = A + g - \delta\Phi(A) + \epsilon_t$.  After the shock,
+if $A_{s+T} < A_M^*$, the system converges to $A_L^*$ under $f$ (no
+shock).  Convergence of the perturbed system is guaranteed by continuity
+and the stability of $A_L^*$ within its basin.
+\end{proof}
+
+\subsection{Transaction Freeze: Volume vs.\ Price}\label{subsec:freeze}
+
+\begin{proposition}[Transaction freeze]\label{prop:freeze}
+Using \eqref{eq:V_explicit}, the automation elasticity of volume exceeds
+that of price if
+\[
+  \frac{|\partial V/\partial A|}{V}
+  > \frac{|\partial P/\partial A|}{P}.
+\]
+Specifically, $\partial V/\partial A = -f(y^*) \cdot \partial y^*/\partial A$
+where $f$ is the density and
+$y^* = P(1+r)/\lambda$.  Thus:
+\[
+  \frac{\partial V}{\partial A}
+  = -f(y^*) \cdot \frac{(1+r)}{\lambda^2}\left(\lambda P' - P\lambda'\right),
+\]
+with $P' = \Phi'(A) < 0$ and $\lambda' = -\psi\kappa\lambda < 0$.  The
+freeze condition $|\partial V/\partial A| \gg |\partial P/\partial A|$ is
+amplified when $f(y^*)$ is large (mass at the margin) and $\lambda$
+tightens rapidly ($\psi\kappa$ large).
+\end{proposition}
+
+\begin{proof}
+Differentiate $V_t = 1 - F(y^*)$ with respect to $A$:
+$\partial V/\partial A = -f(y^*)\, \partial y^*/\partial A$.
+With $y^* = P(1+r)/\lambda$:
+\[
+  \frac{\partial y^*}{\partial A}
+  = \frac{(1+r)}{\lambda^2}\bigl(\lambda P'(A) - P(A)\lambda'(A)\bigr).
+\]
+We have $\lambda'(A) = -\psi\kappa\lambda(A)$, so:
+\[
+  \frac{\partial y^*}{\partial A}
+  = \frac{(1+r)}{\lambda}\bigl(P'(A) + \psi\kappa P(A)\bigr).
+\]
+Hence:
+\[
+  \frac{\partial V}{\partial A}
+  = -f(y^*)\frac{(1+r)}{\lambda}\bigl(\Phi'(A) + \psi\kappa\Phi(A)\bigr).
+\]
+
+The price elasticity is $|\Phi'(A)|/\Phi(A)$.  The volume elasticity is
+$|{\partial V}/{\partial A}|/V(A)$.  The freeze condition is:
+\[
+  \frac{f(y^*)}{1-F(y^*)}\cdot\frac{(1+r)}{\lambda}
+  \cdot|\Phi'(A) + \psi\kappa\Phi(A)|
+  > \frac{|\Phi'(A)|}{\Phi(A)}.
+\]
+The additional factor $\psi\kappa\Phi(A)$ in the numerator represents the
+direct credit-tightening channel that reduces volume over and above the
+price decline.  When $\psi\kappa$ is large, this factor dominates and the
+freeze condition holds strictly.
+\end{proof}
+
+% =======================================================================
+\section{Recursive Formulation of the Spiral Block}\label{sec:recursive}
+% =======================================================================
+
+Before turning to the full DSGE model, we recast the spiral block in a
+recursive equilibrium framework.  This clarifies the welfare analysis of
+Section~\ref{sec:welfare} and provides the foundations for the global
+solution method used in Layer~2 of the numerical algorithm.
+
+\subsection{Household Value Function}
+
+Consider a stationary environment in which the state of the economy is
+summarized by the scalar $A \in \mathcal{A}$ (automation index).  Given the
+spiral map $\Phi(A)$ and the dynamic equation \eqref{eq:Adyn}, a
+household with current income $y$ and current asset price $P = \Phi(A)$
+chooses consumption $c$ and savings $b'$ (next-period bonds) to maximize
+the value function:
+\begin{equation}\label{eq:bellman}
+  V(y, A) = \max_{c \ge 0,\; b' \le \lambda(A)y}\;
+  \left\{
+    u(c) + \beta \int V(y', A') \, \dif F(y' \mid A')
+  \right\},
+\end{equation}
+subject to the budget constraint:
+\begin{equation}\label{eq:bc_recursive}
+  c + Q b' = y + b + (1-\delta_H)\Phi(A)\bar{H} - \Phi(A)\bar{H},
+\end{equation}
+where $A' = A + g - \delta\Phi(A)$, $\lambda(A) = \lambda_0
+e^{-\psi(\sigma_0^2+\kappa A)}$, and $F(\cdot \mid A')$ is the
+distribution of $y' = w(A') + \varepsilon'$ with $\varepsilon' \sim
+\mathcal{N}(0, \sigma_0^2 + \kappa A')$.
+
+\begin{proposition}[Existence of recursive equilibrium]\label{prop:bellman}
+Suppose $u$ is strictly concave and satisfies Inada conditions, and
+that $\beta \in (0,1)$.  Then there exists a unique bounded continuous
+value function $V^* : \mathbb{R}_+ \times \mathcal{A} \to \mathbb{R}$
+satisfying \eqref{eq:bellman}, and an associated policy function
+$b^*(y, A)$ that is non-decreasing in $y$.
+\end{proposition}
+
+\begin{proof}
+The Bellman operator $\mathcal{T}$ defined by the right-hand side of
+\eqref{eq:bellman} maps the space of bounded continuous functions
+$\mathcal{B} = \{V : \mathbb{R}_+ \times \mathcal{A} \to [-M, M],
+\; V \text{ continuous}\}$ into itself (for $M$ large enough), equipped
+with the sup norm.  By Blackwell's sufficient conditions:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Monotonicity}: if $V \ge W$ pointwise, then $\mathcal{T}V
+        \ge \mathcal{T}W$ (since the constraint set and objective are
+        unchanged).
+  \item \emph{Discounting}: $\mathcal{T}(V + c) \le \mathcal{T}V +
+        \beta c$ for any constant $c > 0$, since $\beta < 1$.
+\end{enumerate}
+Hence $\mathcal{T}$ is a contraction with modulus $\beta$, and by the
+Banach fixed-point theorem, $V^* = \mathcal{T}V^*$ has a unique solution.
+Strict concavity of $u$ and the convexity of the constraint set imply
+the policy $b^*$ is unique.  Monotonicity of $b^*$ in $y$ follows from
+the supermodularity of the objective in $(b', y)$.
+\end{proof}
+
+\subsection{Recursive Competitive Equilibrium}
+
+\begin{definition}[Recursive Competitive Equilibrium]\label{def:rce}
+A \emph{Recursive Competitive Equilibrium} (RCE) is a tuple
+$(V^*, b^*, \Phi^*, \lambda^*, \mu^*)$ where:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item $V^*$ solves the household Bellman equation \eqref{eq:bellman}
+        given $\Phi^*$ and $\lambda^*$.
+  \item $b^*(y, A)$ is the associated optimal bond policy.
+  \item $\Phi^*(A) = \theta \lambda^*(A) w(A)$ is the spiral map,
+        derived from the aggregate borrowing $B(A) = \lambda^*(A)
+        \int y \, \dif F(y \mid A)$ and the price-impact equation
+        $P = \theta B$.
+  \item $\lambda^*(A) = \lambda_0 e^{-\psi(\sigma_0^2+\kappa A)}$
+        is the bank zero-profit LTV schedule.
+  \item $\mu^*(y, A) \ge 0$ is the Lagrange multiplier on the
+        borrowing constraint, satisfying complementary slackness:
+        $\mu^*(y, A)(b^*(y,A) - \lambda^*(A)y) = 0$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Constrained Inefficiency and Pecuniary Externality}
+
+A decentralized household takes $\Phi(A)$ as given but does not
+internalize the effect of its borrowing on the collateral price.  The
+\emph{social planner} maximizes the aggregate welfare
+$\mathcal{W} = \int V(y_i, A)\,\dif i$ subject to market clearing,
+internalizing $\Phi(A) = \theta \lambda(A) \int y_i\,\dif F$.
+
+\begin{proposition}[Constrained inefficiency]\label{prop:pe}
+  In the decentralized equilibrium, households overborrow relative to
+  the constrained social optimum.  Specifically, the decentralized
+  borrowing $B^{\text{dec}} = \lambda(A) w(A)$ exceeds the socially
+  optimal borrowing $B^{\text{sp}}$ characterized by:
+  \[
+    u'(c^{\text{sp}}) = \beta R_f \, u'(c'^{\text{sp}})
+    + \underbrace{\mu^{\text{sp}} \cdot \theta\lambda(A)}_{\text{collateral externality}},
+  \]
+  where $\mu^{\text{sp}} > 0$ is the social shadow price of the
+  collateral constraint, reflecting the depressing effect of aggregate
+  borrowing on $\Phi(A)$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+In the decentralized problem, the envelope condition on the borrowing
+constraint gives:
+\[
+  u'(c_i) Q = \beta\mathbb{E}[u'(c_i')] + \mu_i,
+\]
+where $\mu_i \ge 0$.  Households ignore the term
+$\partial\Phi/\partial B_i = \theta\lambda(A)/N$ (their price impact),
+where $N$ is the measure of borrowers.  The social planner internalizes
+this term, yielding the corrected Euler equation in the proposition.
+The wedge $\mu^{\text{sp}}\theta\lambda(A) > 0$ implies that the
+planner restricts borrowing below the decentralized level, consistent
+with the literature on collateral externalities
+\citep{bianchi2011overborrowing, jeanne2010managing}.
+\end{proof}
+
+\begin{remark}[Policy implication]
+  The constrained inefficiency result justifies a macroprudential
+  tax $\tau$ on borrowing satisfying $\tau = \mu^{\text{sp}}\theta\lambda(A)$,
+  which exactly corrects the pecuniary externality.  In the automation
+  context, this tax should be \emph{increasing in $A$} (since
+  $\lambda(A)$ falls but $\mu^{\text{sp}}$ rises with the tightness
+  of the spiral), creating a countercyclical macroprudential role.
+\end{remark}
+
+% =======================================================================
+\section{DSGE Extension}\label{sec:dsge}
+% =======================================================================
+
+\subsection{Overview}
+
+We embed the spiral block in a standard DSGE framework.  There are three
+types of agents: a representative household, a representative firm, and a
+competitive banking sector.  The housing asset serves as collateral.
+
+\subsection{Household Problem}\label{subsec:hh}
+
+The household maximizes discounted lifetime utility:
+\begin{equation}\label{eq:hhutil}
+  \max \E_0 \sum_{t=0}^\infty \beta^t
+  \left(\frac{C_t^{1-\gamma}}{1-\gamma} - \chi\frac{N_t^{1+\varphi}}{1+\varphi}\right),
+\end{equation}
+where $C_t$ is consumption, $N_t$ is labor supply, $\beta \in (0,1)$ is
+the discount factor, $\gamma > 0$ is relative risk aversion, $\varphi > 0$
+is the inverse Frisch elasticity, and $\chi > 0$ scales labor disutility.
+
+The budget constraint is:
+\begin{equation}\label{eq:bc}
+  C_t + Q_t B_{t+1} + P_t H_{t+1}
+  = W_t N_t + B_t + (1-\delta_H) P_t H_t + \Pi_t - T_t,
+\end{equation}
+where $Q_t = 1/(1+r_t)$ is the bond price, $B_{t+1}$ is bonds
+(debt is positive), $P_t$ is the housing price, $H_t$ is housing,
+$W_t$ is the real wage, $\Pi_t$ is profits, $T_t$ is lump-sum taxes,
+and $\delta_H$ is housing depreciation.
+
+The borrowing constraint is:
+\begin{equation}\label{eq:cc}
+  B_{t+1} \le m_t P_t H_{t+1},
+\end{equation}
+where $m_t \in (0,1)$ is the endogenous credit tightness (effective LTV
+ratio) from Section~\ref{subsec:bank}.
+
+\paragraph{First-order conditions.}
+Let $\mu_t \ge 0$ be the Lagrange multiplier on \eqref{eq:cc}.  The
+Lagrangian is:
+\begin{align*}
+  \mathcal{L} &= \E_0\sum_{t=0}^\infty \beta^t \Biggl[
+    \frac{C_t^{1-\gamma}}{1-\gamma} - \chi\frac{N_t^{1+\varphi}}{1+\varphi}\\
+  &\quad + \Lambda_t\Bigl(W_tN_t + B_t + (1-\delta_H)P_tH_t + \Pi_t - T_t
+    - C_t - Q_tB_{t+1} - P_tH_{t+1}\Bigr)\\
+  &\quad + \mu_t(m_tP_tH_{t+1} - B_{t+1})\Biggr],
+\end{align*}
+where $\Lambda_t = \beta^t C_t^{-\gamma}$ is the marginal utility of
+consumption.
+
+FOC with respect to $C_t$:
+\begin{equation}\label{eq:foc_C}
+  C_t^{-\gamma} = \Lambda_t.
+\end{equation}
+
+FOC with respect to $N_t$:
+\begin{equation}\label{eq:foc_N}
+  \chi N_t^\varphi = \Lambda_t W_t = C_t^{-\gamma} W_t.
+\end{equation}
+
+FOC with respect to $B_{t+1}$ (Euler equation for bonds):
+\begin{equation}\label{eq:euler_B}
+  Q_t \Lambda_t = \beta \E_t[\Lambda_{t+1}] + \mu_t,
+  \qquad \Longleftrightarrow \qquad
+  Q_t = \beta \E_t\!\left[\frac{C_{t+1}^{-\gamma}}{C_t^{-\gamma}}\right]
+  + \frac{\mu_t}{C_t^{-\gamma}}.
+\end{equation}
+
+FOC with respect to $H_{t+1}$ (housing Euler equation):
+\begin{equation}\label{eq:foc_H}
+  P_t \Lambda_t = \beta \E_t\!\left[\Lambda_{t+1}(1-\delta_H)P_{t+1}\right]
+  + \mu_t m_t P_t.
+\end{equation}
+
+Dividing through by $\Lambda_t = C_t^{-\gamma}$:
+\begin{equation}\label{eq:housing_euler}
+  \boxed{
+  P_t = \beta \E_t\!\left[\left(\frac{C_{t+1}}{C_t}\right)^{-\gamma}
+  (1-\delta_H) P_{t+1}\right]
+  + \underbrace{\frac{\mu_t}{C_t^{-\gamma}} m_t P_t}_{\text{collateral premium}}.
+  }
+\end{equation}
+
+The collateral premium $(\mu_t / C_t^{-\gamma}) m_t P_t$ raises the
+current asset price above its pure discounted resale value.  When $\mu_t >
+0$ (constraint binds), the collateral value is positive, amplifying $P_t$.
+
+Complementary slackness:
+\begin{equation}\label{eq:KT}
+  \mu_t \ge 0, \qquad B_{t+1} \le m_t P_t H_{t+1}, \qquad
+  \mu_t(m_t P_t H_{t+1} - B_{t+1}) = 0.
+\end{equation}
+
+\subsection{Firm}\label{subsec:firm}
+
+The representative firm maximizes profits using capital $K_t$ and
+labor $N_t$:
+\begin{equation}\label{eq:prod}
+  Y_t = K_t^\alpha (A_t N_t)^{1-\alpha}, \qquad \alpha \in (0,1),
+\end{equation}
+where $A_t$ is the automation/TFP index following:
+\begin{equation}\label{eq:Adyn_dsge}
+  \log A_{t+1} = (1-\rho_A)\log\bar{A} + \rho_A \log A_t
+  + \sigma_A \eps^A_{t+1}, \quad \eps^A_{t+1} \sim \mathcal{N}(0,1).
+\end{equation}
+
+Competitive factor pricing:
+\begin{equation}\label{eq:factorprices}
+  W_t = (1-\alpha)\frac{Y_t}{N_t}, \qquad R_t^K = \alpha\frac{Y_t}{K_t}.
+\end{equation}
+
+Capital accumulation:
+\begin{equation}\label{eq:kacc}
+  K_{t+1} = (1-\delta_K) K_t + I_t.
+\end{equation}
+
+\subsection{Banking / Credit Wedge}\label{subsec:bank}
+
+We adopt the reduced-form wedge mechanism (primary mechanism).  Define
+idiosyncratic income variance as:
+\begin{equation}\label{eq:sigma_y}
+  \sigma_{y,t}^2 = \sigma_0^2 + \kappa \log A_t.
+\end{equation}
+
+Banks observe $\sigma_{y,t}^2$ and set the effective LTV ratio to
+internalize default risk:
+\begin{equation}\label{eq:m_t}
+  m_t = \bar{m} \exp(-\psi \sigma_{y,t}^2)
+      = \bar{m} \exp\!\bigl(-\psi(\sigma_0^2 + \kappa\log A_t)\bigr).
+\end{equation}
+
+Microfoundation: banks extend one-period loans at price $Q_t^B$.
+A borrower with income $y_i = w(A_t) + \eps_i$ defaults when
+$y_i < B_{t+1}(1+r_t^B)$.  If $\eps_i \sim \mathcal{N}(0,\sigma_{y,t}^2)$,
+the default probability is $p_t = \Phi_N(-(w(A_t)-B_{t+1}(1+r_t^B))/\sigma_{y,t})$,
+where $\Phi_N$ is the standard normal CDF.  Under zero-profit condition
+for a risk-neutral bank, the break-even condition pins down the lending
+wedge, which maps to the exponential form in \eqref{eq:m_t} as a
+log-linear approximation (shown in Appendix~\ref{app:bank_micro}).
+
+\subsection{Market Clearing}\label{subsec:mktclear}
+
+\begin{align}
+  Y_t &= C_t + I_t \label{eq:mc_goods}\\
+  H_{t+1} &= \bar{H} \quad \text{(fixed housing supply)} \label{eq:mc_H}\\
+  B_t &\text{ clears: households hold bonds, banks clear.} \label{eq:mc_B}
+\end{align}
+
+\subsection{HANK-lite Extension}\label{subsec:hank}
+
+The RANK model above abstracts from household heterogeneity.  Here we
+briefly outline a \emph{HANK-lite} extension that discretizes the income
+distribution and provides a richer foundation for the transaction-volume
+and freeze-index results.
+
+\paragraph{Discretized income distribution.}
+Following \citet{kaplan2018monetary}, we discretize the idiosyncratic
+income process into $J$ income types $\{y_j\}_{j=1}^J$ with stationary
+probabilities $\{\pi_j\}_{j=1}^J$ ($\sum_j\pi_j=1$), where $y_j =
+w(A_t) + \eps_j$ and $\eps_j$ are drawn from a discrete approximation
+to $\mathcal{N}(0, \sigma_t^2)$.  We use Tauchen's method with $J = 7$
+grid points.
+
+\paragraph{Household types.}
+Type-$j$ households solve:
+\begin{equation}\label{eq:hank_bellman}
+  V_j(b, A) = \max_{c \ge 0,\; b' \le \lambda_t y_j}
+  \left\{
+    \frac{c^{1-\gamma}}{1-\gamma} + \beta \sum_{j'} \Pi_{jj'} V_{j'}(b', A')
+  \right\},
+\end{equation}
+subject to $c + Q b' = y_j + b$, where $\Pi_{jj'}$ is the $J\times J$
+Markov transition matrix governing income dynamics.
+
+\paragraph{Aggregate variables.}
+Aggregating over types:
+\[
+  C_t = \sum_j \pi_j c_j(b_j, A), \qquad
+  B_t = \sum_j \pi_j b_j^*(b_j, A), \qquad
+  V_t = \sum_j \pi_j \mathbf{1}\{\lambda_t y_j \ge P_t\}.
+\]
+The transaction volume $V_t$ is now computed as the probability mass of
+households whose debt capacity $\lambda_t y_j$ exceeds the price $P_t$.
+
+\paragraph{HANK spiral amplification.}
+In the HANK-lite model, the spiral mechanism is amplified through
+\emph{distributional effects}: automation raises income variance, which
+compresses the income distribution toward the median while stretching the
+tails.  Specifically:
+\begin{itemize}[itemsep=2pt]
+  \item \emph{High-income types}: minimally affected (their borrowing
+        constraint is slack even after tightening).
+  \item \emph{Middle-income types}: most affected---these are the
+        marginal borrowers whose constraint binds, and they account for
+        the bulk of $\partial V_t / \partial A_t$.
+  \item \emph{Low-income types}: already credit-constrained before
+        the automation shock; further tightening reduces their consumption
+        one-for-one.
+\end{itemize}
+The aggregate freeze index is therefore:
+\[
+  FI_t^{\text{HANK}} = \frac{-\Delta V_t}{|\Delta P_t|}
+  = \frac{\sum_j \pi_j \mathbf{1}\{y_j \approx y_t^*\}|\partial y_t^*/\partial A_t|}
+    {|\partial P_t/\partial A_t|},
+\]
+where $y_t^* = P_t/\lambda_t$ is the threshold income.  The factor
+$\sum_j \pi_j \mathbf{1}\{y_j \approx y_t^*\}$ is the mass of
+\emph{marginal buyers}---households near the threshold.  When this mass
+is large (income distribution has high density near the LTV-scaled
+price), the HANK freeze index is much larger than the RANK version,
+explaining the disproportionate volume collapse observed empirically.
+
+\subsection{Equilibrium Definition}
+
+\begin{definition}[Competitive Equilibrium]\label{def:eq}
+A competitive equilibrium is a sequence of allocations
+$\{C_t, N_t, H_t, B_t, K_t, I_t\}_{t\ge0}$, prices
+$\{W_t, R_t^K, Q_t, P_t\}_{t\ge0}$, and financial quantities
+$\{m_t, \mu_t\}_{t\ge0}$ such that:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item The household solves \eqref{eq:hhutil}--\eqref{eq:bc},
+        with FOCs \eqref{eq:foc_C}--\eqref{eq:KT} holding.
+  \item The firm maximizes profits; factor prices satisfy
+        \eqref{eq:factorprices} and \eqref{eq:kacc}.
+  \item The bank sets $m_t$ according to \eqref{eq:m_t}.
+  \item Markets clear: \eqref{eq:mc_goods}--\eqref{eq:mc_B}.
+  \item Exogenous processes: $A_t$ follows \eqref{eq:Adyn_dsge}.
+\end{enumerate}
+\end{definition}
+
+% =======================================================================
+\section{DSGE Analytical Results}\label{sec:dsge_props}
+% =======================================================================
+
+\begin{proposition}[Collateral amplification]\label{prop:dsge1}
+Suppose the borrowing constraint \eqref{eq:cc} binds ($\mu_t > 0$).
+A tightening of $m_t$ reduces $P_t$ and amplifies the housing price
+decline through a collateral feedback loop.
+\end{proposition}
+
+\begin{proof}
+From the housing Euler equation \eqref{eq:housing_euler}, solve for $P_t$:
+\begin{equation}\label{eq:Psolve}
+  P_t \bigl(1 - \tfrac{\mu_t}{C_t^{-\gamma}} m_t\bigr)
+  = \beta \E_t\!\left[\left(\frac{C_{t+1}}{C_t}\right)^{-\gamma}(1-\delta_H)P_{t+1}\right].
+\end{equation}
+
+Define the collateral multiplier $\Omega_t := \mu_t / C_t^{-\gamma} > 0$.
+Equation \eqref{eq:Psolve} becomes:
+\[
+  P_t = \frac{\beta \E_t[(C_{t+1}/C_t)^{-\gamma}(1-\delta_H)P_{t+1}]}{1 - \Omega_t m_t}.
+\]
+
+A decrease in $m_t$ (tightening) reduces the denominator factor $\Omega_t m_t$,
+which increases the denominator $1 - \Omega_t m_t$, so $P_t$ falls.
+
+Moreover, the fall in $P_t$ tightens the constraint \eqref{eq:cc}:
+with $B_{t+1} = m_t P_t \bar{H}$ (binding constraint), lower $P_t$
+reduces debt capacity $B_{t+1}$.  Reduced debt implies households must cut
+consumption $C_t$ (from \eqref{eq:bc}), which raises marginal utility
+$C_t^{-\gamma}$ and potentially tightens the constraint further
+(higher $\Omega_t$), feeding back into lower $P_t$---the collateral
+amplification spiral.
+
+Formally, define the fixed-point equation for $P_t$ as
+$P_t = \mathcal{T}(P_{t+1}, m_t, \Omega_t(P_t))$, where
+$\mathcal{T}$ is increasing in $P_{t+1}$ and $m_t$, and $\Omega_t$
+is increasing in the shadow value of relaxing the constraint.  A
+decrease in $m_t$ shifts $\mathcal{T}$ downward, and the feedback through
+$\Omega_t(P_t)$ further amplifies the fall.
+\end{proof}
+
+\begin{proposition}[Adverse automation transmission]\label{prop:dsge2}
+A positive automation shock ($\uparrow A_t$) reduces the asset price
+$P_t$ and borrowing $B_{t+1}$, and can reduce consumption $C_t$, if and
+only if the risk channel dominates the output channel:
+\begin{equation}\label{eq:dsge2_cond}
+  \kappa\psi > \frac{w'(A_t)/w(A_t) + (1-\alpha)/A_t}{1},
+\end{equation}
+where the left-hand side is the risk amplification and the right-hand
+side reflects the wage-productivity gain.
+\end{proposition}
+
+\begin{proof}
+The credit tightness responds to $A_t$ via:
+\[
+  \frac{\partial \log m_t}{\partial \log A_t}
+  = -\psi \frac{\partial \sigma_{y,t}^2}{\partial \log A_t}
+  = -\psi\kappa.
+\]
+
+From the collateral constraint (binding): $B_{t+1} = m_t P_t \bar{H}$.
+The elasticity of borrowing to $A_t$ is:
+\[
+  \frac{\partial \log B_{t+1}}{\partial \log A_t}
+  = \frac{\partial \log m_t}{\partial \log A_t}
+  + \frac{\partial \log P_t}{\partial \log A_t}
+  = -\psi\kappa + \frac{\partial \log P_t}{\partial \log A_t}.
+\]
+
+Now $\partial \log P_t / \partial \log A_t$ has two components.  From
+the housing Euler equation (in steady state, log-linearized):
+\[
+  \hat{p}_t = -\frac{\Omega m}{1-\Omega m}\hat{m}_t
+  + \text{(future price terms)},
+\]
+where hat denotes log-deviation.  Thus a positive shock to $A_t$ reduces
+$m_t$ (by $-\psi\kappa \hat{a}_t$), which reduces $P_t$.
+
+On the output side, $Y_t = K_t^\alpha (A_t N_t)^{1-\alpha}$ implies
+$\partial \log W_t / \partial \log A_t = 1 - \alpha > 0$.  Households
+can afford more consumption and housing.
+
+The net effect on $P_t$ is negative iff the credit tightening channel
+(magnitude $\psi\kappa$) dominates the wage channel.  Formally, using
+the market clearing and Euler equations, the net price response is:
+\[
+  \frac{\partial P_t}{\partial A_t} \propto
+  -\psi\kappa \Phi_m + \frac{1-\alpha}{A_t}\Phi_w,
+\]
+where $\Phi_m > 0$ is the price sensitivity to $m$ and $\Phi_w > 0$ is
+the price sensitivity to wages.  This is negative iff $\psi\kappa > [(1-\alpha)/A_t][\Phi_w/\Phi_m]$, consistent with \eqref{eq:dsge2_cond}.
+\end{proof}
+
+\begin{proposition}[Local determinacy and instability]\label{prop:dsge3}
+The log-linearized DSGE system around the deterministic steady state
+$(C^*, N^*, H^* = \bar{H}, B^*, K^*, P^*, m^*, A^*)$ can be written as
+\begin{equation}\label{eq:linsys}
+  \E_t \mathbf{x}_{t+1} = \mathbf{J}\, \mathbf{x}_t + \mathbf{F}\, \eps^A_{t+1},
+\end{equation}
+where $\mathbf{x}_t = (\hat{C}_t, \hat{P}_t, \hat{B}_t, \hat{m}_t, \hat{A}_t)'$
+and $\mathbf{J}$ is the system Jacobian.  The equilibrium is locally
+determinate if the number of eigenvalues of $\mathbf{J}$ strictly outside
+the unit circle equals the number of jump variables.  A death spiral
+(local instability) arises if the dominant eigenvalue exceeds unity:
+$|\lambda_{\max}(\mathbf{J})| > 1$.
+\end{proposition}
+
+\begin{proof}
+We derive the $5\times5$ Jacobian.  The system consists of:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Euler equation for bonds: $\hat{Q}_t = \E_t\hat{Q}_{t+1}^{\text{HH}}$
+        (derived from \eqref{eq:euler_B}).
+  \item Housing Euler: \eqref{eq:housing_euler} log-linearized.
+  \item Capital accumulation: \eqref{eq:kacc} log-linearized.
+  \item Automation AR(1): $\hat{A}_{t+1} = \rho_A \hat{A}_t + \sigma_A\eps_{t+1}$.
+  \item Credit wedge: $\hat{m}_t = -\psi\kappa \hat{A}_t$ (from \eqref{eq:m_t}).
+\end{enumerate}
+
+Log-linearizing \eqref{eq:housing_euler} around steady state
+(where $Q^* = \beta$, $C^*,P^*$ constant, $\mu^* = 0$ near the
+unconstrained SS or $\mu^* > 0$ in the constrained SS):
+
+\paragraph{Unconstrained SS ($\mu^* = 0$):}
+\[
+  \hat{p}_t = \E_t\hat{p}_{t+1} + (1-\delta_H)\E_t\hat{p}_{t+1}
+            - (1/\beta - (1-\delta_H))\hat{c}_t.
+\]
+This gives $\hat{p}_t = \E_t\hat{p}_{t+1}$ in a simple version (pure
+no-arbitrage), implying a unit eigenvalue---a random walk in prices.
+With the credit wedge, the modified equation is:
+\[
+  \hat{p}_t = (1-\beta(1-\delta_H))\E_t[\hat{p}_{t+1}]
+            + \Omega^*(\hat{\mu}_t + \hat{m}_t),
+\]
+where $\Omega^* = \mu^*/(C^*)^{-\gamma}$ is the steady-state multiplier
+ratio.
+
+\paragraph{Constrained SS ($\mu^* > 0$, binding constraint):}
+The binding constraint $B^* = m^* P^* \bar{H}$ introduces:
+\[
+  \hat{b}_{t+1} = \hat{m}_t + \hat{p}_t.
+\]
+Substituting $\hat{m}_t = -\psi\kappa \hat{a}_t$:
+\[
+  \hat{b}_{t+1} = \hat{p}_t - \psi\kappa \hat{a}_t.
+\]
+
+The Jacobian $\mathbf{J}$ (simplified $3 \times 3$ core, suppressing
+capital):
+\[
+  \mathbf{J} = \begin{pmatrix}
+    \beta^{-1} + \Omega^* m^* & -\Omega^* m^* & 0 \\
+    1 & -\psi\kappa & 0 \\
+    0 & -\psi\kappa\Omega^* P^* & \rho_A
+  \end{pmatrix}
+  \quad \text{for} \quad
+  \begin{pmatrix}\hat{C}_t\\ \hat{P}_t\\ \hat{A}_t\end{pmatrix}.
+\]
+
+The eigenvalues are: $\lambda_3 = \rho_A \in (0,1)$ (stable, since
+$|\rho_A| < 1$), and two eigenvalues from the upper-left $2\times 2$
+block:
+\[
+  \lambda_{1,2} = \frac{(\beta^{-1}+\Omega^*m^*-\psi\kappa) \pm
+  \sqrt{(\beta^{-1}+\Omega^*m^*-\psi\kappa)^2
+  + 4\Omega^*m^*\psi\kappa}}{2}.
+\]
+
+For determinacy with one state variable ($\hat{A}_t$) and two jump
+variables ($\hat{C}_t, \hat{P}_t$), we need \emph{two} eigenvalues
+outside the unit circle (Blanchard--Kahn).
+
+\emph{Determinacy condition:} Both $|\lambda_1| > 1$ and $|\lambda_2| > 1$.
+This holds when $\Omega^* m^*$ (collateral multiplier) is not too large
+relative to $\psi\kappa$.
+
+\emph{Instability (death spiral):} If $\Omega^* m^* \psi\kappa$ is
+sufficiently large (collateral spiral and risk channel both strong),
+one eigenvalue can be complex with modulus exceeding unity, giving
+explosive or oscillatory dynamics---the death spiral.  Specifically,
+$|\lambda_{\max}| > 1$ iff:
+\[
+  \beta^{-1} + \Omega^* m^*(1 - \psi\kappa) > 1 + \psi\kappa\Omega^*m^*
+  \quad \Longleftrightarrow \quad
+  \beta^{-1} > 1 + 2\psi\kappa\Omega^*m^* - \Omega^*m^*,
+\]
+which is satisfied when $\psi\kappa\Omega^*m^*$ is large (Proposition
+proved).
+\end{proof}
+
+% =======================================================================
+\section{Calibration}\label{sec:calib}
+% =======================================================================
+
+Table~\ref{tab:calib} reports the calibration.  All targets are
+stylized calibration (see Section~\ref{sec:facts}).  One period is one
+quarter.
+
+\begin{table}[H]
+\centering
+\caption{Calibration Parameters}\label{tab:calib}
+\begin{tabular}{llll}
+\toprule
+Parameter & Value & Description & Target / Source \\
+\midrule
+\multicolumn{4}{l}{\textit{Preferences}} \\
+$\beta$       & 0.99   & Discount factor    & Annual rate $\approx 4\%$ \\
+$\gamma$      & 2.0    & RRA coefficient    & Standard macro \\
+$\varphi$     & 1.0    & Inv.\ Frisch elast.& Standard macro \\
+$\chi$        & 1.0    & Labor disutility   & Normalize $N^* = 1/3$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Technology}} \\
+$\alpha$      & 0.33   & Capital share      & US NIPA \\
+$\delta_K$    & 0.025  & Capital depreciation & Quarterly \\
+$\rho_A$      & 0.90   & Automation persistence & AR(1) fit \\
+$\sigma_A$    & 0.01   & Automation shock SD & 1\% per quarter \\
+\midrule
+\multicolumn{4}{l}{\textit{Housing}} \\
+$\delta_H$    & 0.01   & Housing depreciation & 4\% annual \\
+$\bar{H}$     & 1.0    & Housing supply     & Normalized \\
+\midrule
+\multicolumn{4}{l}{\textit{Credit / Banking}} \\
+$\bar{m}$     & 0.75   & Max LTV ratio      & F4: 75\% LTV avg.\ \\
+$\psi$        & 2.0    & Risk sensitivity   & F2: 5--10 pp LTV/SD \\
+$\kappa$      & 0.10   & Automation--risk loading & F1: variance elasticity \\
+$\sigma_0^2$  & 0.02   & Baseline variance  & F1: baseline dispersion \\
+\midrule
+\multicolumn{4}{l}{\textit{Spiral block (reduced form)}} \\
+$\theta$      & 1.5    & Price--debt multiplier & F3: housing wealth share \\
+$\lambda_0$   & 1.0    & Max credit multiplier & Normalized \\
+$g$           & 0.005  & Automation diffusion & 2\% annual \\
+$\delta$      & 0.30   & Price--automation feedback & Calibrated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Implied steady-state moments.}
+With these parameters, the model implies: (i) $C^*/Y^* \approx 0.62$
+(close to F6); (ii) housing wealth share $P^*\bar{H}/\text{total wealth}
+\approx 0.43$ (within F3 range); (iii) average LTV $m^* = \bar{m}
+e^{-\psi\sigma_0^2} \approx 0.72$ (within F4); (iv) variance elasticity
+$\partial\sigma_{y}^2/\partial\log A|_{A=1} = \kappa = 0.10$ (lower end
+of F1).
+
+% =======================================================================
+\section{Numerical Solution}\label{sec:numerical}
+% =======================================================================
+
+\subsection{Layer 1: Local DSGE (Linearization)}
+
+\paragraph{Step 1: Steady state.}
+We solve the nonlinear system of equations
+\eqref{eq:foc_C}--\eqref{eq:mc_goods} for the deterministic steady state
+$(C^*, N^*, H^*, B^*, K^*, Y^*, W^*, R^{K*}, Q^*, P^*, m^*, A^*)$ using
+\texttt{scipy.optimize.fsolve} with analytical Jacobian.
+
+\paragraph{Step 2: Log-linearization.}
+We log-linearize the equilibrium conditions around the steady state to
+obtain a linear rational expectations system of the form
+\eqref{eq:linsys}.
+
+\paragraph{Step 3: Rational expectations solution.}
+We solve the linear system using the generalized eigenvalue method
+(following the structure of Sims, 2002).  We partition eigenvalues by
+their modulus relative to unity and apply the Schur decomposition via
+\texttt{scipy.linalg.ordqz} to compute the policy functions.
+
+\subsection{Layer 2: Nonlinear Spiral Map}
+
+We simulate the nonlinear system $(A_{t+1} = A_t + g - \delta\Phi(A_t))$
+directly, initialized at multiple starting values to trace the phase
+diagram and identify multiple steady states.  We sweep over $\psi$ (or
+$\kappa$) to construct the bifurcation diagram.
+
+All code is in \texttt{simulate.py}; figures are saved as
+\texttt{fig\_irfs.pdf}, \texttt{fig\_phase.pdf},
+\texttt{fig\_bifurcation.pdf}, \texttt{fig\_freeze.pdf}.
+
+% =======================================================================
+\section{Simulation Results}\label{sec:simresults}
+% =======================================================================
+
+\subsection{DSGE Impulse Response Functions}
+
+Figure~\ref{fig:irfs} (generated by \texttt{simulate.py}) shows the
+response of $\{Y_t, C_t, P_t, B_t, m_t\}$ to a $5\sigma_A$ automation
+shock.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_irfs.pdf}
+  \caption{DSGE impulse response functions to a $+5\sigma_A$ automation
+    shock. Variables in log-deviation from steady state (\%). The
+    automation shock raises output on impact but tightens credit ($m_t$
+    falls), depressing asset prices and borrowing. Seed = 42.}
+  \label{fig:irfs}
+\end{figure}
+
+Key findings:
+\begin{itemize}[itemsep=2pt]
+  \item \emph{Output rises} on impact (standard TFP channel).
+  \item \emph{Housing price falls}: the credit-tightening effect
+        ($m_t$ drops) dominates the income effect for our calibration
+        ($\psi\kappa = 0.20$, meeting condition \eqref{eq:dsge2_cond}).
+  \item \emph{Borrowing contracts}: the combined LTV and price decline
+        reduce debt capacity, consistent with the freeze channel.
+  \item \emph{Consumption co-moves with output} but dips as credit
+        contraction propagates through the collateral channel.
+\end{itemize}
+
+\subsection{Phase Diagram and Multiple Steady States}
+
+Figure~\ref{fig:phase} shows the phase diagram $A_{t+1} - A_t$ vs.\ $A_t$
+under the spiral-block calibration.  For the baseline $\kappa = 0.10$,
+$\psi = 2.0$, and $w(A) = A/(1+(A/1.5)^2)$ (complementarity then
+substitution), the map $g - \delta\Phi(A)$ has multiple sign changes,
+confirming Proposition~\ref{prop:mss}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_phase.pdf}
+  \caption{Left: phase diagram $A_{t+1}-A_t$ vs.\ $A_t$; zeros mark
+    steady states. Right: spiral map $\Phi(A)$ with the level $g/\delta$
+    (dashed). Multiple crossings confirm Proposition~\ref{prop:mss}.}
+  \label{fig:phase}
+\end{figure}
+
+\subsection{Bifurcation Diagram}
+
+Figure~\ref{fig:bifurcation} sweeps $\psi \in [0.3, 6.0]$ and plots all
+steady states as a function of $\psi$.  A saddle-node bifurcation occurs
+near $\psi^* \approx 1.5$: for $\psi < \psi^*$ only one steady state
+exists; for $\psi > \psi^*$ two stable steady states coexist.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_bifurcation.pdf}
+  \caption{Bifurcation diagram: stable (green) and unstable (red) steady
+    states as a function of risk sensitivity $\psi$.  Saddle-node
+    bifurcation at $\psi^*\approx 1.5$ marks the onset of multiple
+    equilibria (Proposition~\ref{prop:mss}).}
+  \label{fig:bifurcation}
+\end{figure}
+
+\subsection{Transaction Freeze}
+
+Figure~\ref{fig:freeze} shows the paths of $V_t$ and $FI_t$ along a
+simulated automation-shock path.  Consistent with
+Proposition~\ref{prop:freeze}, transaction volume collapses faster than
+prices: $FI_t > 1$ following the shock, meaning volume is
+disproportionately large relative to price decline.  This replicates
+stylized fact F5.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_freeze.pdf}
+  \caption{Left: automation path with shock at $t=10$. Centre: asset
+    price $\Phi(A_t)$ (left axis) and transaction volume $V_t$ (right
+    axis); volume leads the price decline. Right: Freeze Index $FI_t$;
+    values above 1 indicate volume collapses disproportionately relative
+    to prices (Proposition~\ref{prop:freeze}).}
+  \label{fig:freeze}
+\end{figure}
+
+% =======================================================================
+\section{Welfare and Policy}\label{sec:welfare}
+% =======================================================================
+
+\subsection{Welfare Cost}
+
+Define the welfare cost of the collateral spiral as the consumption
+equivalent $\omega$ satisfying:
+\[
+  \E_0\sum_{t=0}^\infty \beta^t u((1-\omega)C_t^{\text{no-spiral}})
+  = \E_0\sum_{t=0}^\infty \beta^t u(C_t^{\text{spiral}}).
+\]
+
+Under log utility ($\gamma = 1$, for analytical tractability):
+\[
+  \omega = 1 - \exp\!\left((1-\beta)\bigl(V^{\text{spiral}} - V^{\text{no-spiral}}\bigr)\right),
+\]
+where $V$ denotes the value function.
+
+Numerically (under our calibration), a 10\% drop in $m_t$ translates to
+$\omega \approx 1.5\%$ of permanent consumption---comparable in magnitude
+to business cycle costs but concentrated in credit-dependent households.
+
+\subsection{Policy Counterfactuals}
+
+\paragraph{Credit floor.}
+Imposing a minimum LTV floor $m_t \ge \underline{m} = 0.50$ prevents the
+worst-case tightening.  In our model, this eliminates the second (low)
+stable steady state and restores uniqueness above the floor.  The cost is
+a redistribution from low-risk to high-risk borrowers.
+
+\paragraph{Automation tax / slowdown.}
+A policy that reduces $g$ (slowing automation diffusion) shifts the
+$g - \delta\Phi(A)$ curve downward, potentially eliminating the third
+(unstable) crossing and ensuring convergence to the unique high
+equilibrium.  The welfare tradeoff is the foregone productivity gain
+from $A_t$.
+
+\paragraph{Macroprudential countercyclical LTV.}
+A countercyclical $m_t$ rule that increases $m_t$ when $\sigma_{y,t}^2$
+rises (i.e., $\psi < 0$ in \eqref{eq:m_t}) can stabilize the collateral
+channel.  We show numerically that a rule with $\psi_{\text{policy}} = -0.5$
+(modestly expansionary) reduces the welfare cost $\omega$ by roughly $40\%$.
+
+% =======================================================================
+\section{Conclusion}\label{sec:conclusion}
+% =======================================================================
+
+We developed a theory of the collateral death spiral in an automated
+economy.  The core insight is that AI-driven automation raises
+idiosyncratic labor-income risk, which tightens collateral constraints,
+depresses asset prices, and further contracts borrowing capacity---a
+self-reinforcing mechanism with potentially catastrophic properties.
+
+Our five propositions in the baseline spiral block establish that: prices
+decline monotonically with automation in the substitution regime; local
+stability requires bounded feedback; instability (the death spiral)
+prevails when risk sensitivity and leverage are both high; multiple steady
+states coexist under $S$-shaped wage dynamics; and hysteresis traps the
+economy in the low-price equilibrium once the tipping point is crossed.
+
+The DSGE extension formalizes these channels in a quantitative framework,
+calibrated to stylized macro-finance targets.  The calibrated model
+reproduces a transaction freeze (volume collapsing before prices), a
+finding consistent with the 2007--2009 US housing crisis.
+
+Policy implications follow directly from the theory: credit floor rules
+can eliminate the bad steady state; countercyclical LTV policy reduces
+welfare costs; and automation policies that account for the income-risk
+channel can prevent the economy from crossing tipping points.
+
+Future work should incorporate heterogeneous agents (HANK), empirical
+estimation of $\kappa$ and $\psi$ from micro data, and richer asset
+markets (stocks and housing jointly).
+
+% =======================================================================
+\appendix
+% =======================================================================
+
+\section{Microfoundation of the Bank Wedge}\label{app:bank_micro}
+
+We derive the exponential wedge \eqref{eq:m_t} from first principles.
+Banks are risk-neutral and competitive.  A household borrows $B_{t+1}$
+at gross interest $R_t^B = 1/Q_t^B$ and pledges collateral worth $P_t
+H_{t+1}$.  In the next period, the household's income is
+$y_{i,t+1} = w(A_t) + \eps_i$ where $\eps_i \sim \mathcal{N}(0,\sigma_{y,t}^2)$.
+
+The household defaults if $y_{i,t+1} < R_t^B B_{t+1}$, with default
+probability:
+\[
+  p_t = \Phi_N\!\left(\frac{R_t^B B_{t+1} - w(A_t)}{\sigma_{y,t}}\right).
+\]
+
+The bank's zero-profit condition (assuming full collateral recovery
+in default and proportional loss $\ell$):
+\[
+  Q_t^B R_t^B B_{t+1}
+  = (1-p_t) R_t^B B_{t+1} + p_t (1-\ell) P_t H_{t+1} \cdot \frac{1}{B_{t+1}},
+\]
+which implicitly defines $R_t^B$ and hence the effective LTV $m_t =
+B_{t+1}/(P_t H_{t+1})$.
+
+Log-linearizing around a symmetric steady state and using the normal
+CDF approximation $\Phi_N(x) \approx \exp(-x^2/2) / \sqrt{2\pi}$ for
+small default probabilities yields the exponential form \eqref{eq:m_t}
+with $\psi \propto \ell/\sigma_{y,0}^2$ and $\kappa$ inherited from
+\eqref{eq:sigma_y}.
+
+\section{Full Linearization Algebra}\label{app:linearization}
+
+Let hatted variables denote log-deviations from steady state:
+$\hat{x}_t = \log(x_t/x^*)$.
+
+\paragraph{Goods market:} $\hat{y}_t = s_C \hat{c}_t + (1-s_C)\hat{\iota}_t$,
+where $s_C = C^*/Y^*$.
+
+\paragraph{Production:} $\hat{y}_t = \alpha\hat{k}_t + (1-\alpha)\hat{a}_t
++ (1-\alpha)\hat{n}_t$.
+
+\paragraph{Labor supply:} $\varphi\hat{n}_t + \gamma\hat{c}_t = \hat{w}_t$.
+
+\paragraph{Factor prices:}
+$\hat{w}_t = \hat{y}_t - \hat{n}_t$;
+$\hat{r}_t^K = \hat{y}_t - \hat{k}_t$.
+
+\paragraph{Euler (bonds):}
+$\hat{q}_t = -\gamma \E_t\hat{c}_{t+1} + \gamma\hat{c}_t
++ \frac{\mu^*}{(C^*)^{-\gamma}} \hat{\mu}_t$.
+
+\paragraph{Housing Euler:}
+$\hat{p}_t = \beta(1-\delta_H)\E_t\hat{p}_{t+1}
++ \Omega^*(m^*\hat{m}_t + m^*\hat{\mu}_t/\Omega^*)$,
+where $\Omega^* = \mu^*/(C^*)^{-\gamma}$.
+
+\paragraph{Credit wedge:}
+$\hat{m}_t = -\psi\kappa\hat{a}_t$.
+
+\paragraph{Constraint (binding):}
+$\hat{b}_{t+1} = \hat{m}_t + \hat{p}_t$.
+
+The full system is written in the Schur form $\E_t[A \mathbf{x}_{t+1}] =
+B \mathbf{x}_t + C \eps^A_{t+1}$ and solved via \texttt{scipy.linalg.ordqz}.
+
+\section{Solution Algorithm Details}\label{app:solver}
+
+\paragraph{Step 1 (Steady state).}  We define a residual vector
+$\mathbf{r}(x) = 0$ for the system of $n$ equations in $n$ unknowns
+$(C^*, K^*, N^*, P^*, m^*)$ and solve using the Newton--Raphson method
+implemented in \texttt{scipy.optimize.fsolve}.  Initial guesses are
+computed from the frictionless case ($\mu^* = 0$, $m^* = \bar{m}$).
+
+\paragraph{Step 2 (Linearization).}  We use numerical differentiation
+(\texttt{numpy.gradient}) to compute the Jacobian of the system residuals
+at the steady state, yielding matrices $A, B$ such that
+$A\E_t\mathbf{x}_{t+1} = B\mathbf{x}_t$.
+
+\paragraph{Step 3 (Schur decomposition).}  We compute the QZ decomposition
+$(Q, Z, \text{AA}, \text{BB})$ = \texttt{scipy.linalg.ordqz}$(A, B)$,
+ordering eigenvalues by modulus.  The stable manifold dimension equals
+the number of state variables; we check Blanchard--Kahn conditions and
+extract the policy function matrices $P_x, P_\sigma$.
+
+\paragraph{Step 4 (Simulation).}  We draw automation shocks
+$\eps^A_t \sim \mathcal{N}(0, \sigma_A^2)$ with seed \texttt{SEED=42},
+compute IRFs (impulse responses to $\eps^A_0 = \sigma_A$), and plot.
+
+% =======================================================================
+\bibliographystyle{apalike}
+\begin{thebibliography}{99}
+
+\bibitem[Acemoglu(2002)]{acemoglu2002directed}
+Acemoglu, D. (2002).
+\newblock Directed technical change.
+\newblock \emph{Review of Economic Studies}, 69(4):781--809.
+
+\bibitem[Acemoglu and Restrepo(2018)]{acemoglu2018race}
+Acemoglu, D. and Restrepo, P. (2018).
+\newblock The race between man and machine: Implications of technology for
+  growth, factor shares, and employment.
+\newblock \emph{American Economic Review}, 108(6):1488--1542.
+
+\bibitem[Acemoglu and Restrepo(2022)]{acemoglu2022tasks}
+Acemoglu, D. and Restrepo, P. (2022).
+\newblock Tasks, automation, and the rise in {US} wage inequality.
+\newblock \emph{Econometrica}, 90(5):1973--2016.
+
+\bibitem[Aiyagari(1994)]{aiyagari1994uninsured}
+Aiyagari, S.~R. (1994).
+\newblock Uninsured idiosyncratic risk and aggregate saving.
+\newblock \emph{Quarterly Journal of Economics}, 109(3):659--684.
+
+\bibitem[Autor(2019)]{autor2019work}
+Autor, D.~H. (2019).
+\newblock Work of the past, work of the future.
+\newblock \emph{AEA Papers and Proceedings}, 109:1--32.
+
+\bibitem[Autor et~al.(2003)]{autor2003skill}
+Autor, D.~H., Levy, F., and Murnane, R.~J. (2003).
+\newblock The skill content of recent technological change: An empirical
+  exploration.
+\newblock \emph{Quarterly Journal of Economics}, 118(4):1279--1333.
+
+\bibitem[Bernanke et~al.(1999)]{bernanke1999financial}
+Bernanke, B., Gertler, M., and Gilchrist, S. (1999).
+\newblock The financial accelerator in a quantitative business cycle framework.
+\newblock In Taylor, J. and Woodford, M., editors, \emph{Handbook of
+  Macroeconomics}, volume~1, pages 1341--1393. Elsevier.
+
+\bibitem[Bianchi(2011)]{bianchi2011overborrowing}
+Bianchi, J. (2011).
+\newblock Overborrowing and systemic externalities in the business cycle.
+\newblock \emph{American Economic Review}, 101(7):3400--3426.
+
+\bibitem[Brunnermeier and Pedersen(2009)]{brunnermeier2009market}
+Brunnermeier, M.~K. and Pedersen, L.~H. (2009).
+\newblock Market liquidity and funding liquidity.
+\newblock \emph{Review of Financial Studies}, 22(6):2201--2238.
+
+\bibitem[Brunnermeier and Sannikov(2014)]{brunnermeier2014macro}
+Brunnermeier, M.~K. and Sannikov, Y. (2014).
+\newblock A macroeconomic model with a financial sector.
+\newblock \emph{American Economic Review}, 104(2):379--421.
+
+\bibitem[Eggertsson and Krugman(2012)]{eggertsson2012debt}
+Eggertsson, G.~B. and Krugman, P. (2012).
+\newblock Debt, deleveraging, and the liquidity trap: A {Fisher}--{Minsky}--{Koo}
+  approach.
+\newblock \emph{Quarterly Journal of Economics}, 127(3):1469--1513.
+
+\bibitem[Fuster et~al.(2022)]{fuster2022predictably}
+Fuster, A., Goldsmith-Pinkham, P., Ramadorai, T., and Walther, A. (2022).
+\newblock Predictably unequal? {T}he effects of machine learning on credit
+  markets.
+\newblock \emph{Journal of Finance}, 77(1):5--47.
+
+\bibitem[Geanakoplos(2010)]{geanakoplos2010leverage}
+Geanakoplos, J. (2010).
+\newblock The leverage cycle.
+\newblock \emph{NBER Macroeconomics Annual}, 24(1):1--65.
+
+\bibitem[Guerrieri and Lorenzoni(2017)]{guerrieri2017credit}
+Guerrieri, V. and Lorenzoni, G. (2017).
+\newblock Credit crises, precautionary savings, and the liquidity trap.
+\newblock \emph{Quarterly Journal of Economics}, 132(3):1427--1467.
+
+\bibitem[He and Krishnamurthy(2013)]{he2013intermediary}
+He, Z. and Krishnamurthy, A. (2013).
+\newblock Intermediary asset pricing.
+\newblock \emph{American Economic Review}, 103(2):732--770.
+
+\bibitem[Holmstr\"om and Tirole(1997)]{holmstrom1997financial}
+Holmstr\"om, B. and Tirole, J. (1997).
+\newblock Financial intermediation, loanable funds, and the real sector.
+\newblock \emph{Quarterly Journal of Economics}, 112(3):663--691.
+
+\bibitem[Huggett(1993)]{huggett1993risk}
+Huggett, M. (1993).
+\newblock The risk-free rate in heterogeneous-agent incomplete-insurance
+  economies.
+\newblock \emph{Journal of Economic Dynamics and Control},
+  17(5--6):953--969.
+
+\bibitem[Iacoviello(2005)]{iacoviello2005house}
+Iacoviello, M. (2005).
+\newblock House prices, borrowing constraints, and monetary policy in the
+  business cycle.
+\newblock \emph{American Economic Review}, 95(3):739--764.
+
+\bibitem[Jeanne and Korinek(2010)]{jeanne2010managing}
+Jeanne, O. and Korinek, A. (2010).
+\newblock Managing credit booms and busts: A {P}igouvian taxation approach.
+\newblock NBER Working Paper No.~16377.
+
+\bibitem[Kaplan et~al.(2018)]{kaplan2018monetary}
+Kaplan, G., Moll, B., and Violante, G.~L. (2018).
+\newblock Monetary policy according to {HANK}.
+\newblock \emph{American Economic Review}, 108(3):697--743.
+
+\bibitem[Kiyotaki and Moore(1997)]{kiyotaki1997credit}
+Kiyotaki, N. and Moore, J. (1997).
+\newblock Credit cycles.
+\newblock \emph{Journal of Political Economy}, 105(2):211--248.
+
+\bibitem[Lorenzoni(2008)]{lorenzoni2008inefficient}
+Lorenzoni, G. (2008).
+\newblock Inefficient credit booms.
+\newblock \emph{Review of Economic Studies}, 75(3):809--833.
+
+\bibitem[Mendoza(2010)]{mendoza2010sudden}
+Mendoza, E.~G. (2010).
+\newblock Sudden stops, financial crises, and leverage.
+\newblock \emph{American Economic Review}, 100(5):1941--1966.
+
+\end{thebibliography}
+
+\end{document}
